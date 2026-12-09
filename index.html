@@ -45,6 +45,9 @@
       <figure class="hero-photo">
         <img src="assets/vanisign-family-learning.png" alt="A mother and daughter looking at a tablet together at home" width="1536" height="1024" fetchpriority="high">
       </figure>
+      <div class="hero-float" aria-hidden="true">
+        <svg viewBox="0 0 240 300"><use href="#digestive-art"/></svg>
+      </div>
       <a class="photo-callout" href="learning.html#chapters">
         <span class="photo-callout-icon" aria-hidden="true"><svg viewBox="45 100 132 150"><use href="#large"/><use href="#small"/><use href="#stomach"/></svg></span>
         <span><small>Featured Science lesson</small><strong>How our body digests food</strong></span><span aria-hidden="true">↗</span>
@@ -115,6 +118,7 @@
 <script>
   (() => {
     const ripple = document.querySelector('.pointer-ripple');
+    const hero = document.querySelector('.hero-visual');
     const motion = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
     let frame = 0;
     let fadeTimer = 0;
@@ -126,6 +130,8 @@
       clearTimeout(fadeTimer);
       frame = 0;
       ripple.classList.remove('is-moving');
+      hero.style.removeProperty('--tilt-x');
+      hero.style.removeProperty('--tilt-y');
     }
 
     window.addEventListener('pointermove', (event) => {
@@ -137,6 +143,16 @@
         ripple.style.setProperty('--ripple-x', x + 'px');
         ripple.style.setProperty('--ripple-y', y + 'px');
         ripple.classList.add('is-moving');
+        const bounds = hero.getBoundingClientRect();
+        const across = (x - bounds.left) / bounds.width;
+        const down = (y - bounds.top) / bounds.height;
+        if (across >= 0 && across <= 1 && down >= 0 && down <= 1) {
+          hero.style.setProperty('--tilt-x', (0.5 - down) * 8 + 'deg');
+          hero.style.setProperty('--tilt-y', (across - 0.5) * 10 + 'deg');
+        } else {
+          hero.style.removeProperty('--tilt-x');
+          hero.style.removeProperty('--tilt-y');
+        }
         clearTimeout(fadeTimer);
         fadeTimer = setTimeout(hideRipple, 420);
         frame = 0;
