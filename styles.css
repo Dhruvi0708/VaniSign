@@ -315,3 +315,5 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
   .guide-steps li:not(:last-child)::before{top:100%;left:37px;width:0;height:var(--flow-gap);border-top:0;border-left:2px solid #ac9bdb}
   .guide-steps li:not(:last-child)::after{top:calc(100% + var(--flow-gap) - 10px);left:33.5px;transform:rotate(135deg)}
 }
+
+#digestion-player{aspect-ratio:20/9;object-fit:contain}

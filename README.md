@@ -22,7 +22,7 @@ Lesson selection happens afterward. Choose **Science → Human digestive system*
 
 ### Child lesson
 
-1. Watch an embedded digestion explanation in Indian Sign Language from ISH News. The video screen also has a written summary.
+1. Watch an embedded digestion explanation in Indian Sign Language from ISLRTC. The video screen also has a written summary.
 2. Tap a body part on the diagram or use **Follow the food** to see the path through the digestive system.
 3. Open highlighted words for short definitions, Hindi equivalents, and ISLRTC references where available.
 4. Answer picture questions. A wrong answer opens a different explanation and a new question on the same concept.
@@ -47,7 +47,7 @@ Use Node.js. The demo has no package dependencies or build step.
 node preview.cjs
 ```
 
-Open [VaniSign on your computer](http://127.0.0.1:4173/). The local server listens on the loopback interface. An internet connection is needed to play the external video and open dictionary links. Camera practice requires browser permission.
+Open [VaniSign on your computer](http://127.0.0.1:4173/). The local server listens on the loopback interface. The digestion video plays from the local project. An internet connection is needed to open dictionary links. Camera practice requires browser permission.
 
 To try the full flow, open **Learn a lesson**, complete family setup, and choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
 
@@ -68,7 +68,7 @@ The prototype uses HTML, CSS, and vanilla JavaScript. It stores the family profi
 
 The lesson can be followed without audio. It uses labelled controls, diagrams and picture answers, keyboard navigation, and visual quiz feedback. The embedded video includes a captions control when captions are available from the provider.
 
-VaniSign links to official ISLRTC dictionary resources. Some terms point to a dictionary listing, while words without a verified match are labelled **No verified sign yet**. VaniSign does not generate signs or score a parent’s signing. [ISLRTC dictionary](https://islrtc.nic.in/isl-dictionary/) · [Digestion video by ISH News](https://www.youtube.com/watch?v=DVUVUhgm2EA)
+VaniSign links to official ISLRTC dictionary resources. Some terms point to a dictionary listing, while words without a verified match are labelled **No verified sign yet**. VaniSign does not generate signs or score a parent’s signing. [ISLRTC dictionary](https://islrtc.nic.in/isl-dictionary/)
 
 ## Planned work
 

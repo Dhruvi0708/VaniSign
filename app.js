@@ -478,6 +478,10 @@ const screens = [...document.querySelectorAll('.workspaces > section')];
 const screenLinks = [...document.querySelectorAll('.screen-nav a')];
 const lessonScreens = ['chapters', 'watch', 'learn', 'quiz'];
 const player = byId('digestion-player');
+const videoStatus = byId('video-status');
+player.addEventListener('error', () => {
+  if (player.hasAttribute('src')) videoStatus.hidden = false;
+});
 const picker = byId('chapter-picker');
 const subject = byId('study-subject');
 const chapter = byId('study-chapter');
@@ -543,9 +547,14 @@ function showScreen(moveFocus = false) {
     else link.removeAttribute('aria-current');
   }
   if (screen.id === 'watch') {
-    if (!player.hasAttribute('src')) player.src = player.dataset.src;
-  } else {
+    if (!player.hasAttribute('src')) {
+      videoStatus.hidden = true;
+      player.src = player.dataset.src;
+    }
+  } else if (player.hasAttribute('src')) {
+    player.pause();
     player.removeAttribute('src');
+    player.load();
   }
   if (screen.id === 'chapters') {
     const { learner, grade, learnerLevel } = state.family;
