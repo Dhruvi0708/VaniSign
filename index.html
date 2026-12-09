@@ -24,7 +24,7 @@
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header wrap">
-  <a href="#" class="brand"><span class="brand-mark" aria-hidden="true">♡</span>Vani<span>Sign</span></a>
+  <a href="#" class="brand"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 24s-9-5.2-9-10.6a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2C25 18.8 16 24 16 24Z"/><path d="m12 15 3 3 5-5"/></svg></span>Vani<span>Sign</span></a>
   <nav aria-label="Main navigation"><a href="learning.html#chapters">For children</a><a href="learning.html#parents">For parents</a><a href="learning.html#together">Together</a><a href="learning.html#about">About ISL</a></nav>
   <a class="button dark nav-action" href="learning.html#setup">Set up family <span aria-hidden="true">↗</span></a>
 </header>
@@ -33,62 +33,83 @@
     <div class="hero-copy">
       <p class="eyebrow"><span></span> Indian Sign Language for families</p>
       <h1 id="hero-title">One lesson.<br><em>Two learners.</em><br><mark>One shared language.</mark></h1>
-      <p class="lede">Deaf children explore school concepts through visuals. Parents learn the same signs in Indian Sign Language, so learning can continue at home.</p>
-      <div class="welcome-choices" aria-labelledby="choose-title">
-        <h2 id="choose-title">What would you like to do?</h2><p class="form-hint">New here? Your first activity starts with family setup.</p>
-        <div class="paths">
-          <a href="learning.html#chapters" class="path violet"><span><strong>Learn a lesson</strong><small>For children</small></span><span class="path-arrow" aria-hidden="true">↗</span></a>
-          <a href="learning.html#parents" class="path peach"><span><strong>Practise signs</strong><small>For parents</small></span><span class="path-arrow" aria-hidden="true">↗</span></a>
-          <a href="learning.html#together" class="path mint"><span><strong>Play together</strong><small>For families</small></span><span class="path-arrow" aria-hidden="true">↗</span></a>
-        </div>
+      <p class="lede">VaniSign helps Deaf and hard-of-hearing children explore school concepts in Indian Sign Language. Parents learn the signs from the same lesson, so they can talk about it together at home.</p>
+      <div class="actions">
+        <a class="button primary" href="learning.html#setup">Set up your family <span aria-hidden="true">→</span></a>
+        <a class="button outline" href="#activities">Explore activities <span aria-hidden="true">↓</span></a>
       </div>
+      <p class="welcome-note">Start with one Science chapter on the human digestive system.</p>
     </div>
-    <div class="showcase">
-      <div class="dot-grid" aria-hidden="true"></div>
-      <div class="lesson-preview">
-        <div class="preview-top"><span><i></i> Lesson preview</span><span>SCIENCE</span></div>
-        <div class="cover-art" aria-hidden="true"><svg viewBox="0 0 240 300"><use href="#digestive-art"></use></svg></div>
-        <div class="preview-bottom"><div><strong>How our body digests food</strong><small>Explore with pictures and practice</small></div><a href="learning.html#chapters" class="preview-arrow" aria-label="Choose a science lesson">↗</a></div>
-      </div>
-      <div class="parent-preview"><span class="mini-icon" aria-hidden="true">Aa</span><div><strong>This week’s signs</strong><small>Food · Mouth · Stomach</small></div></div>
-      <div class="together-preview"><span class="mini-icon" aria-hidden="true">♡</span><div><strong>Better together</strong><small>One signs. One finds.</small></div></div>
+    <div class="hero-visual">
+      <div class="photo-ripples" aria-hidden="true"></div>
+      <figure class="hero-photo">
+        <img src="assets/vanisign-family-learning.png" alt="A mother and daughter looking at a tablet together at home" width="1536" height="1024" fetchpriority="high">
+      </figure>
+      <a class="photo-callout" href="learning.html#chapters">
+        <span class="photo-callout-icon" aria-hidden="true"><svg viewBox="45 100 132 150"><use href="#large"/><use href="#small"/><use href="#stomach"/></svg></span>
+        <span><small>Featured Science lesson</small><strong>How our body digests food</strong></span><span aria-hidden="true">↗</span>
+      </a>
     </div>
   </section>
-  <section class="welcome-overview wrap" aria-labelledby="overview-title">
-    <h2 id="overview-title">What you can do in VaniSign</h2>
+
+  <section class="welcome-overview wrap" id="activities" aria-labelledby="overview-title">
+    <div class="welcome-heading">
+      <h2 id="overview-title">Choose how to learn</h2>
+      <p>Start with an activity. New families will set up a profile first.</p>
+    </div>
     <div class="paths">
       <article class="overview-card">
-        <p class="section-label">For children</p>
-        <h3>Watch, explore, and try</h3>
-        <p>Pick a chapter, watch an ISL explanation, and explore a diagram. Take a picture quiz and get a second explanation when you need it.</p>
+        <div class="activity-art child-art" aria-hidden="true">
+          <svg class="diagram-picture" viewBox="0 0 240 300"><use href="#digestive-art"/></svg>
+          <span class="art-bubble play-icon">▶</span>
+        </div>
+        <div class="activity-copy">
+          <p class="section-label">For children</p><h3>Learn a lesson</h3>
+          <p>Watch an ISL video, explore a diagram, and answer a picture quiz. Each mistake gets a new explanation and another try.</p>
+          <a href="learning.html#chapters" class="activity-link">Choose a lesson <span aria-hidden="true">↗</span></a>
+        </div>
       </article>
       <article class="overview-card">
-        <p class="section-label">For parents</p>
-        <h3>Practise the lesson’s signs</h3>
-        <p>Read notes in Hindi or English, look up matching signs, and practise with a camera mirror. Check which concepts your child understands and which need more practice.</p>
+        <div class="activity-art parent-art" aria-hidden="true">
+          <div class="art-sheet"><span><b>Food</b><small>भोजन</small></span><span><b>Mouth</b><small>मुँह</small></span><span><b>Stomach</b><small>आमाशय</small></span></div>
+          <span class="art-bubble letter-icon">Aa</span>
+        </div>
+        <div class="activity-copy">
+          <p class="section-label">For parents</p><h3>Practise the same signs</h3>
+          <p>Read Hindi or English notes, look up ISL signs, and practise with the camera mirror. See which concepts your child needs to revisit.</p>
+          <a href="learning.html#parents" class="activity-link">Open parent practice <span aria-hidden="true">↗</span></a>
+        </div>
       </article>
       <article class="overview-card">
-        <p class="section-label">For families</p>
-        <h3>Take turns signing</h3>
-        <p>One person signs a word and the other points to the matching part of the diagram. Swap roles to practise together.</p>
+        <div class="activity-art together-art" aria-hidden="true">
+          <div class="art-piece"><svg viewBox="98 103 72 68"><use href="#stomach"/></svg></div>
+          <span class="art-connection"></span>
+          <div class="art-piece art-choice"><svg viewBox="60 170 110 70"><use href="#small"/></svg></div>
+          <span class="art-bubble match-icon">✓</span>
+        </div>
+        <div class="activity-copy">
+          <p class="section-label">For families</p><h3>Play sign and point</h3>
+          <p>One person signs a word and the other taps the matching body part. Swap roles and see how many you find together.</p>
+          <a href="learning.html#together" class="activity-link">Open the shared game <span aria-hidden="true">↗</span></a>
+        </div>
       </article>
     </div>
   </section>
+
   <section class="welcome-guide wrap" aria-labelledby="guide-title">
-    <h2 id="guide-title">How your first lesson works</h2>
+    <div class="welcome-heading"><h2 id="guide-title">Your first lesson, step by step</h2></div>
     <ol class="guide-steps">
-      <li><h3>Set up your family</h3><p>Enter the learner’s name, class, and ISL experience. Add the parent’s ISL level and choose Hindi or English for their notes.</p></li>
-      <li><h3>Choose what to study</h3><p>Choose a subject, a chapter, and a concept. In the Science demo, you can start with a part of the digestive system or study the whole chapter.</p></li>
-      <li><h3>Watch, explore, and try</h3><p>Watch an ISL video on VaniSign, follow food through an interactive diagram, and answer picture questions. If you miss one, you get another explanation and a new question.</p></li>
-      <li><h3>Keep practising together</h3><p>Use the parent dashboard to see which concepts need practice, then open the matching signs or try the shared sign-and-point game.</p></li>
+      <li><h3>Meet your family</h3><p>Add the learner’s name, class and ISL level. Choose the parent’s level and note language too.</p></li>
+      <li><h3>Pick a topic</h3><p>Choose Science, the digestion chapter, then one concept or the whole chapter.</p></li>
+      <li><h3>Watch, explore, quiz</h3><p>Follow the video and diagram, then check what you understood with picture questions.</p></li>
+      <li><h3>Keep practising</h3><p>Visit the progress dashboard to see what to review, then practise the signs together.</p></li>
     </ol>
     <div class="welcome-facts">
-      <div><h3>Where the signs come from</h3><p>VaniSign links to the official ISLRTC dictionary. If a concept’s sign has yet to be verified, the sign card says so.</p></div>
-      <div><h3>What stays on this device</h3><p>Your family profile, quiz progress, and practice ticks are stored in this browser. The optional camera mirror shows a live preview during practice.</p></div>
+      <div><h3>Where signs come from</h3><p>VaniSign links to the official ISLRTC dictionary and labels terms that still need a verified sign.</p><a class="activity-link" href="learning.html#about">About ISL <span aria-hidden="true">↗</span></a></div>
+      <div><h3>What stays on this device</h3><p>Your family profile, quiz progress, and practice ticks stay in this browser. The optional camera mirror shows a live preview without recording.</p></div>
     </div>
-    <a href="learning.html#setup" class="button primary">Set up your family <span aria-hidden="true">→</span></a>
   </section>
 </main>
-<footer class="wrap"><a href="#" class="brand"><span class="brand-mark" aria-hidden="true">♡</span>Vani<span>Sign</span></a><p>Learning together in Indian Sign Language</p></footer>
+<footer class="wrap"><a href="#" class="brand"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 24s-9-5.2-9-10.6a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2C25 18.8 16 24 16 24Z"/><path d="m12 15 3 3 5-5"/></svg></span>Vani<span>Sign</span></a><p>Learning together in Indian Sign Language</p></footer>
 </body>
 </html>

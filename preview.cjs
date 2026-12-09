@@ -7,6 +7,7 @@ const pages = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/learning.html', ['learning.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/assets/vanisign-family-learning.png', ['assets/vanisign-family-learning.png', 'image/png']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
 ]);
 const host = '127.0.0.1';
