@@ -277,3 +277,11 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 }
 @media(prefers-reduced-motion:reduce){.photo-ripples{animation:none}}
 .welcome-page main{overflow-x:clip}
+
+.pointer-ripple{position:fixed;z-index:3;top:0;left:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(calc(var(--ripple-x,0px) - 50%),calc(var(--ripple-y,0px) - 50%),0);transition:opacity .5s ease;background:radial-gradient(circle,#b8eee74d 0%,#c3b4fb24 37%,transparent 70%)}
+.pointer-ripple.is-moving{opacity:1;transition-duration:.17s}
+.pointer-ripple::before,.pointer-ripple::after{content:"";position:absolute;inset:30px;border:1px solid #8970d775;border-radius:50%;box-shadow:inset 0 0 8px #fff8,0 0 12px #b8eee777;opacity:0}
+.pointer-ripple.is-moving::before{animation:pointer-wave 1.35s ease-out infinite}
+.pointer-ripple.is-moving::after{animation:pointer-wave 1.35s .32s ease-out infinite}
+@keyframes pointer-wave{from{transform:scale(.42);opacity:.8}to{transform:scale(1.42);opacity:0}}
+@media(prefers-reduced-motion:reduce),(any-hover:none){.pointer-ripple{display:none}}

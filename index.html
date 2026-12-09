@@ -111,5 +111,42 @@
   </section>
 </main>
 <footer class="wrap"><a href="#" class="brand"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 24s-9-5.2-9-10.6a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2C25 18.8 16 24 16 24Z"/><path d="m12 15 3 3 5-5"/></svg></span>Vani<span>Sign</span></a><p>Learning together in Indian Sign Language</p></footer>
+<div class="pointer-ripple" aria-hidden="true"></div>
+<script>
+  (() => {
+    const ripple = document.querySelector('.pointer-ripple');
+    const motion = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let frame = 0;
+    let fadeTimer = 0;
+    let x = 0;
+    let y = 0;
+
+    function hideRipple() {
+      cancelAnimationFrame(frame);
+      clearTimeout(fadeTimer);
+      frame = 0;
+      ripple.classList.remove('is-moving');
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      x = event.clientX;
+      y = event.clientY;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        ripple.style.setProperty('--ripple-x', x + 'px');
+        ripple.style.setProperty('--ripple-y', y + 'px');
+        ripple.classList.add('is-moving');
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(hideRipple, 420);
+        frame = 0;
+      });
+    }, { passive: true });
+
+    document.documentElement.addEventListener('pointerleave', hideRipple);
+    window.addEventListener('blur', hideRipple);
+    motion.addEventListener('change', hideRipple);
+  })();
+</script>
 </body>
 </html>
