@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaniSign Front Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8F1; --ink:#1E1B4B; --muted:#5B5875; --indigo:#4F46E5; --indigo-soft:#EEF0FF;
+    --coral:#FF7A59; --coral-soft:#FFE9E2; --teal:#14B8A6; --teal-soft:#DDF7F3; --sun:#FFC83D; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden}
+  body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);position:relative}
+  .blob{position:absolute;border-radius:50%;filter:blur(2px)}
+  .b1{width:900px;height:900px;right:-180px;top:-220px;background:radial-gradient(circle at 40% 40%,#E4E2FF,#F3EEFF 60%,transparent 70%)}
+  .b2{width:520px;height:520px;left:-160px;bottom:-200px;background:radial-gradient(circle,#FFE3D6,transparent 70%)}
+  .dots{position:absolute;left:820px;top:150px;width:160px;height:120px;background-image:radial-gradient(#C7C3F5 2.5px,transparent 2.5px);background-size:20px 20px;opacity:.8}
+
+  nav{position:absolute;top:0;left:0;right:0;height:110px;display:flex;align-items:center;padding:0 110px;justify-content:space-between;z-index:5}
+  .logo{display:flex;align-items:center;gap:14px;font-weight:900;font-size:40px;letter-spacing:1px}
+  .logo .mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--indigo),#7C6BFF);display:grid;place-items:center;box-shadow:0 10px 24px rgba(79,70,229,.35)}
+  .links{display:flex;gap:44px;font-weight:700;font-size:21px;color:var(--muted)}
+  .links span.active{color:var(--ink)}
+  .navbtn{background:var(--ink);color:#fff;font-weight:800;font-size:20px;padding:16px 30px;border-radius:999px}
+
+  .hero{position:absolute;left:110px;top:240px;width:800px;z-index:4}
+  .badge{display:inline-flex;align-items:center;gap:10px;background:#fff;border:2px solid #E7E4FF;padding:10px 20px;border-radius:999px;font-weight:800;font-size:18px;color:var(--indigo)}
+  .badge i{width:10px;height:10px;border-radius:50%;background:var(--teal);display:inline-block}
+  h1{font-size:72px;line-height:1.08;white-space:nowrap;font-weight:900;margin-top:30px;letter-spacing:-1.5px}
+  h1 .hl{color:var(--indigo);position:relative}
+  h1 .hl2{background:linear-gradient(transparent 62%,#FFD9CC 62%);padding:0 6px}
+  .sub{font-size:26px;line-height:1.5;color:var(--muted);margin-top:30px;font-weight:600;max-width:700px}
+  .ctas{display:flex;gap:20px;margin-top:42px}
+  .btn{display:flex;align-items:center;gap:14px;font-weight:800;font-size:23px;padding:22px 34px;border-radius:22px}
+  .btn.primary{background:var(--indigo);color:#fff;box-shadow:0 16px 30px rgba(79,70,229,.32)}
+  .btn.secondary{background:#fff;color:var(--ink);border:2.5px solid #E2DEF7}
+  .trust{display:flex;gap:30px;margin-top:46px;font-weight:700;font-size:19px;color:var(--muted)}
+  .trust div{display:flex;align-items:center;gap:10px}
+  .tick{width:28px;height:28px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;color:var(--teal);font-weight:900;font-size:17px}
+
+  /* tablet */
+  .tablet{position:absolute;left:920px;top:190px;width:700px;height:580px;background:#1E1B4B;border-radius:42px;padding:22px;box-shadow:0 40px 80px rgba(30,27,75,.28);z-index:3}
+  .screen{width:100%;height:100%;background:#F7F6FF;border-radius:26px;overflow:hidden;position:relative;padding:26px 30px}
+  .tbar{display:flex;justify-content:space-between;align-items:center}
+  .crumb{font-weight:800;font-size:17px;color:var(--muted)}
+  .crumb b{color:var(--indigo)}
+  .stepdots{display:flex;gap:7px}
+  .stepdots span{width:34px;height:8px;border-radius:9px;background:#DCD9F5}
+  .stepdots span.on{background:var(--indigo)}
+  .card{display:flex;gap:22px;margin-top:20px}
+  .illus{width:250px;height:290px;flex:none;background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(30,27,75,.07);position:relative;display:grid;place-items:center}
+  .right{flex:1}
+  .ctitle{font-size:25px;font-weight:900;line-height:1.15}
+  .ctext{font-size:17px;font-weight:600;color:var(--muted);margin-top:10px;line-height:1.45}
+  .chip{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:16px;padding:7px 13px;border-radius:12px;margin:12px 8px 0 0}
+  .chip.c1{background:var(--coral-soft);color:#D9512F;outline:2.5px solid var(--coral)}
+  .chip.c2{background:var(--indigo-soft);color:var(--indigo)}
+  .chip.c3{background:var(--teal-soft);color:#0F8F80}
+  .video{margin-top:18px;height:112px;border-radius:18px;background:linear-gradient(135deg,#2E2A6B,#4F46E5);display:flex;align-items:center;gap:16px;padding:0 18px;color:#fff;position:relative;overflow:hidden}
+  .play{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+  .vtxt b{display:block;font-size:19px}
+  .vtxt span{font-size:14px;opacity:.85;font-weight:700}
+  .quizrow{display:flex;gap:14px;margin-top:20px}
+  .q{flex:1;background:#fff;border-radius:16px;padding:12px 8px;text-align:center;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(30,27,75,.06);border:2.5px solid transparent}
+  .q.ok{border-color:var(--teal);background:#F0FCFA}
+
+  /* phone */
+  .phone{position:absolute;left:1590px;top:380px;width:300px;height:600px;background:#1E1B4B;border-radius:48px;padding:14px;box-shadow:0 40px 70px rgba(30,27,75,.35);z-index:4}
+  .pscreen{background:#fff;width:100%;height:100%;border-radius:36px;overflow:hidden;padding:24px 20px}
+  .notch{width:110px;height:24px;background:#1E1B4B;border-radius:0 0 16px 16px;margin:-24px auto 14px}
+  .ph{font-size:15px;font-weight:800;color:var(--muted)}
+  .pt{font-size:23px;font-weight:900;margin-top:2px}
+  .ring{display:flex;align-items:center;gap:14px;background:var(--indigo-soft);border-radius:18px;padding:12px 14px;margin-top:14px}
+  .ring .t{font-size:14px;font-weight:700;color:var(--muted);line-height:1.3}
+  .ring .t b{display:block;color:var(--ink);font-size:16px}
+  .sign{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1.5px solid #F0EEF8}
+  .sico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .sign .w{font-weight:800;font-size:16px}
+  .sign .h{font-size:13px;color:var(--muted);font-weight:700}
+  .sign .st{margin-left:auto;font-size:12px;font-weight:900;padding:4px 9px;border-radius:9px}
+  .done{background:var(--teal-soft);color:#0F8F80}
+  .todo{background:#FFF3D6;color:#B07A00}
+  .pbtn{margin-top:14px;background:var(--coral);color:#fff;text-align:center;font-weight:900;padding:13px;border-radius:14px;font-size:16px}
+
+  /* floating notes */
+  .float{position:absolute;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(30,27,75,.16);display:flex;align-items:center;gap:14px;padding:16px 20px;z-index:6}
+  .f1{left:880px;top:820px}
+  .f2{left:1230px;top:920px}
+  .strip{display:none !important}
+  .fi{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:24px}
+  .float b{display:block;font-size:18px;font-weight:900}
+  .float span{font-size:15px;font-weight:700;color:var(--muted)}
+
+  /* bottom strip */
+  .strip{position:absolute;left:110px;bottom:56px;display:flex;gap:22px;z-index:4}
+  .feat{width:250px;background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 10px 26px rgba(30,27,75,.07);display:flex;gap:14px;align-items:center}
+  .feat .fi{width:52px;height:52px;flex:none}
+  .feat b{font-size:19px;font-weight:900;display:block}
+  .feat span{font-size:14.5px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="dots"></div>
+
+  <nav>
+    <div class="logo">
+      <div class="mark">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.3 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/><path d="M8.5 12.5l2.3 2.3 4.7-4.7"/></svg>
+      </div>
+      VaniSign
+    </div>
+    <div class="links"><span class="active">For Children</span><span>For Parents</span><span>Together</span><span>About ISL</span></div>
+    <div class="navbtn">Start learning</div>
+  </nav>
+
+  <section class="hero">
+    <div class="badge"><i></i>AI for Social Good &middot; Indian Sign Language</div>
+    <h1>One lesson.<br><span class="hl">Two learners.</span><br><span class="hl2">One shared language.</span></h1>
+    <p class="sub">Deaf children learn school concepts through visuals and verified ISL. Their hearing parents learn the same signs, so learning continues at home.</p>
+    <div class="ctas">
+      <div class="btn primary">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3.1-7 7-7s7 3 7 7"/></svg>
+        I'm a learner
+      </div>
+      <div class="btn secondary">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M14 20c0-2.6 1.4-4.6 3-4.6s3.5 2 3.5 4.6"/></svg>
+        I'm a parent
+      </div>
+    </div>
+    <div class="trust">
+      <div><span class="tick">&#10003;</span>Verified ISLRTC signs</div>
+      <div><span class="tick">&#10003;</span>No invented signs</div>
+      <div><span class="tick">&#10003;</span>Free for families</div>
+    </div>
+  </section>
+
+  <!-- tablet: child mode -->
+  <div class="tablet">
+    <div class="screen">
+      <div class="tbar">
+        <div class="crumb">Science &rsaquo; <b>How our body digests food</b></div>
+        <div class="stepdots"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+      </div>
+      <div class="card">
+        <div class="illus">
+          <!-- simple friendly digestive system illustration -->
+          <svg width="236" height="220" viewBox="0 0 290 270">
+            <circle cx="145" cy="38" r="26" fill="#FFE1CF"/>
+            <path d="M134 50 q11 10 22 0" stroke="#D9512F" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="136" cy="34" r="3" fill="#1E1B4B"/><circle cx="154" cy="34" r="3" fill="#1E1B4B"/>
+            <path d="M145 64 C 145 80, 147 92, 150 104" stroke="#FF9B7F" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M150 100 C 190 96, 205 120, 190 142 C 178 160, 150 158, 140 146 C 132 136, 140 118, 150 104 Z" fill="#FF7A59"/>
+            <path d="M95 104 C 110 92, 140 96, 142 112 C 130 124, 105 124, 95 104 Z" fill="#A78BFA"/>
+            <path d="M88 168 h114 v62 h-114 z" fill="none" stroke="#14B8A6" stroke-width="12" stroke-linejoin="round" rx="20"/>
+            <path d="M110 186 q14 -12 28 0 t28 0 t28 0 M110 208 q14 -12 28 0 t28 0 t28 0" stroke="#FFC83D" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <circle cx="122" cy="112" r="0" />
+            <g font-family="Nunito" font-weight="800" font-size="13">
+              <rect x="200" y="112" width="74" height="26" rx="13" fill="#FFE9E2"/><text x="237" y="130" text-anchor="middle" fill="#D9512F">stomach</text>
+              <rect x="8" y="98" width="60" height="26" rx="13" fill="#EEF0FF"/><text x="38" y="116" text-anchor="middle" fill="#4F46E5">liver</text>
+              <rect x="186" y="240" width="96" height="26" rx="13" fill="#DDF7F3"/><text x="234" y="258" text-anchor="middle" fill="#0F8F80">intestines</text>
+            </g>
+          </svg>
+        </div>
+        <div class="right">
+          <div class="ctitle">Food goes from the stomach to the small intestine</div>
+          <div class="ctext">The small intestine takes the good parts of food into the blood.</div>
+          <div>
+            <span class="chip c1">&#9995; stomach</span><span class="chip c2">&#9995; small intestine</span><span class="chip c3">&#9995; blood</span>
+          </div>
+          <div class="video">
+            <div class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#4F46E5"/></svg></div>
+            <div class="vtxt"><b>Sign: "stomach"</b><span>Verified ISL video &middot; source: ISLRTC</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="quizrow">
+        <div class="q">Where does food go next?</div>
+        <div class="q">Mouth</div>
+        <div class="q ok">Small intestine &#10003;</div>
+        <div class="q">Lungs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- phone: parent mode -->
+  <div class="phone">
+    <div class="pscreen">
+      <div class="notch"></div>
+      <div class="ph">Parent mode &middot; Sunita</div>
+      <div class="pt">This week's signs</div>
+      <div class="ring">
+        <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="#DCD9F5" stroke-width="7" fill="none"/><circle cx="27" cy="27" r="22" stroke="#4F46E5" stroke-width="7" fill="none" stroke-dasharray="110.6 138.2" stroke-linecap="round" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="#1E1B4B">4/5</text></svg>
+        <div class="t"><b>Aarav understood 4 of 5</b>Needs help: absorption</div>
+      </div>
+      <div class="sign"><div class="sico" style="background:#FFE9E2">&#9995;</div><div><div class="w">Stomach</div><div class="h">पेट</div></div><span class="st done">Practised</span></div>
+      <div class="sign"><div class="sico" style="background:#EEF0FF">&#9995;</div><div><div class="w">Food</div><div class="h">खाना</div></div><span class="st done">Practised</span></div>
+      <div class="sign"><div class="sico" style="background:#DDF7F3">&#9995;</div><div><div class="w">Small intestine</div><div class="h">छोटी आंत</div></div><span class="st todo">New</span></div>
+      <div class="sign"><div class="sico" style="background:#FFF3D6">&#9995;</div><div><div class="w">Absorb</div><div class="h">सोखना</div></div><span class="st todo">New</span></div>
+      <div class="pbtn">Practise with camera</div>
+    </div>
+  </div>
+
+  <!-- floating notes -->
+  <div class="float f1">
+    <div class="fi" style="background:var(--teal-soft)">&#129309;</div>
+    <div><b>Together mode</b><span>Mom signed "stomach", Aarav found it!</span></div>
+  </div>
+  <div class="float f2">
+    <div class="fi" style="background:#FFF3D6">&#10024;</div>
+    <div><b>AI re-teach</b><span>New animation for "absorption"</span></div>
+  </div>
+
+  <!-- bottom feature strip -->
+  <div class="strip">
+    <div class="feat"><div class="fi" style="background:var(--indigo-soft)">&#128064;</div><div><b>Child mode</b><span>Visual lessons + ISL</span></div></div>
+    <div class="feat"><div class="fi" style="background:var(--coral-soft)">&#128106;</div><div><b>Parent mode</b><span>Learn this week's signs</span></div></div>
+    <div class="feat"><div class="fi" style="background:var(--teal-soft)">&#129504;</div><div><b>Adaptive AI</b><span>Re-teaches when stuck</span></div></div>
+  </div>
+</body>
+</html>
