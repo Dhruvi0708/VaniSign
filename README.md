@@ -41,13 +41,14 @@ One person reveals a word and signs it while the other taps the matching part of
 
 ## Run locally
 
-Use Node.js. The demo has no package dependencies or build step.
+Use Node.js 20.19+ or 22.12+. Install dependencies and start Vite from the project folder.
 
 ```sh
-node preview.cjs
+npm ci
+npm run dev
 ```
 
-Open [VaniSign on your computer](http://127.0.0.1:4173/). The local server listens on the loopback interface. The digestion video plays from the local project. An internet connection is needed to open dictionary links. Camera practice requires browser permission.
+Open [VaniSign on your computer](http://localhost:5173/). Run `npm run build` to check the types and build the production site into `dist/`. Run `npm run preview` to serve the built site locally. The digestion video is bundled with the site. An internet connection is needed to open dictionary links. Camera practice requires browser permission.
 
 To try the full flow, open **Learn a lesson**, complete family setup, and choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
 
@@ -55,18 +56,20 @@ To try the full flow, open **Learn a lesson**, complete family setup, and choose
 
 | File | Purpose |
 | --- | --- |
-| [index.html](index.html) | Welcome page and activity entry points |
-| [learning.html](learning.html) | Family setup, lesson picker, video, learner activities, parent practice, game, and dashboard |
-| [app.js](app.js) | Built-in lesson data, screen navigation, quiz feedback, camera preview, and browser storage |
-| [styles.css](styles.css) | Responsive layouts, focus styles, and decorative ripples that respect reduced-motion preferences |
-| [preview.cjs](preview.cjs) | Local preview server built with Node.js |
-| [Project proposal](VaniSign-Idea-Proposal.pptx) | Original motivation, product design, and implementation plan |
+| [index.html](index.html) and [learning.html](learning.html) | Vite entry pages for the welcome and learning screens |
+| [src/welcome.tsx](src/welcome.tsx) | React welcome page, illustrated learning flow, and pointer motion |
+| [src/learning.tsx](src/learning.tsx) | React components for family setup, lesson selection, quiz, parent practice, shared game, and progress |
+| [src/lessonContent.ts](src/lessonContent.ts) | Digestion concepts, bilingual notes, and sign references |
+| [src/learningController.ts](src/learningController.ts) | Typed lesson, quiz, game, media, and browser-storage behavior |
+| [styles.css](styles.css) | Responsive presentation, focus styles, and reduced-motion support |
+| [vite.config.mts](vite.config.mts) | Vite configuration for the two page entries |
+| [vercel.json](vercel.json) | Production build and output settings for Vercel |
 
-The prototype uses HTML, CSS, and vanilla JavaScript. It stores the family profile and progress in local storage, so this demo’s progress is specific to the browser and address used. The lesson content and quiz feedback are built in and run without an AI service.
+The frontend uses React, TypeScript, and Vite with shared CSS. It stores the family profile and progress in local storage, so this demo’s progress is specific to the browser and address used. The lesson content and quiz feedback are built in and run without an AI service.
 
 ## ISL content and accessibility
 
-The lesson can be followed without audio. It uses labelled controls, diagrams and picture answers, keyboard navigation, and visual quiz feedback. The embedded video includes a captions control when captions are available from the provider.
+The lesson can be followed without audio. It uses labelled controls, diagrams and picture answers, keyboard navigation, and visual quiz feedback. The ISL video retains the captions included in the supplied recording, and the lesson screen provides a written summary.
 
 VaniSign links to official ISLRTC dictionary resources. Some terms point to a dictionary listing, while words without a verified match are labelled **No verified sign yet**. VaniSign does not generate signs or score a parent’s signing. [ISLRTC dictionary](https://islrtc.nic.in/isl-dictionary/)
 
