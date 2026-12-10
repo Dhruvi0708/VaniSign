@@ -16,7 +16,7 @@ The demo uses the **human digestive system** to show how this can work. A learne
 
 ### Family setup and lesson selection
 
-Parents create an account and verify their email, then save the learner’s name, class, school board, and ISL experience. The parent dashboard can generate a one-time family code for the child’s separate account. Signing in as a child opens lessons, picture quizzes, and the shared game. Signing in as a parent opens family setup, sign practice, and learner progress.
+Parents create an account and verify their email, then save the learner’s name, class, school board, and ISL experience. The same family email and password can open either dashboard. The parent dashboard can also generate a one-time family code for a child signing up with a separate email. The child dashboard opens lessons, picture quizzes, and the shared game. The parent dashboard opens family setup, sign practice, and learner progress. Families that want separate credentials can use the linked child account.
 
 Lesson selection happens afterward. Choose **Science → Human digestive system**, then select a single concept or the whole chapter. The five concepts are the mouth, food pipe, stomach, small intestine, and large intestine.
 

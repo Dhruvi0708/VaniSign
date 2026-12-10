@@ -10,6 +10,31 @@ import type { FamilyRole } from "./learningState";
 export interface AccountSession {
   userId: string;
   account: FamilyAccount;
+  view: FamilyRole;
+}
+
+const viewKey = (userId: string) => `vanisign-dashboard:${userId}`;
+
+export function rememberDashboard(userId: string, view: FamilyRole) {
+  try {
+    sessionStorage.setItem(viewKey(userId), view);
+  } catch {
+    // The selected dashboard remains available for this visit.
+  }
+}
+
+function restoredDashboard(userId: string, account: FamilyAccount): FamilyRole {
+  try {
+    if (
+      account.role === "parent" &&
+      account.profile.learner &&
+      sessionStorage.getItem(viewKey(userId)) === "child"
+    )
+      return "child";
+  } catch {
+    // Use the account's dashboard when session storage is unavailable.
+  }
+  return account.role;
 }
 
 const errorMessage = (error: unknown) =>
@@ -43,7 +68,12 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
         if (!data?.user || cancelled) return;
         const account = await getAccount();
         if (cancelled) return;
-        if (account) onReady({ userId: data.user.id, account });
+        if (account)
+          onReady({
+            userId: data.user.id,
+            account,
+            view: restoredDashboard(data.user.id, account),
+          });
         else setUnlinkedUser(data.user.id);
       } catch (reason) {
         if (!cancelled) setError(errorMessage(reason));
@@ -60,17 +90,25 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
   async function finish(userId: string, code: string, createFamily: boolean) {
     const account = await getAccount();
     if (account) {
-      if (account.role !== role) {
+      if (account.role === "child" && role === "parent") {
+        await backend!.auth.signOut();
+        throw new Error("This is a child account. Choose Child to sign in.");
+      }
+      if (
+        account.role === "parent" &&
+        role === "child" &&
+        !account.profile.learner
+      ) {
         await backend!.auth.signOut();
         throw new Error(
-          `This account is registered as ${account.role === "parent" ? "a parent" : "a child"}. Choose that role to sign in.`,
+          "Sign in as Parent and save the family profile before opening the child dashboard.",
         );
       }
-      onReady({ userId, account }, true);
+      onReady({ userId, account, view: role }, true);
     } else if (createFamily) {
       setUnlinkedUser(userId);
       const linked = await enroll(role, code);
-      onReady({ userId, account: linked }, true);
+      onReady({ userId, account: linked, view: linked.role }, true);
     } else {
       setUnlinkedUser(userId);
     }
@@ -99,7 +137,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
       }
       if (unlinkedUser) {
         const account = await enroll(role, code);
-        onReady({ userId: unlinkedUser, account }, true);
+        onReady({ userId: unlinkedUser, account, view: account.role }, true);
       } else if (verification) {
         const { data, error } = await backend.auth.verifyEmail({
           email: verification.email,
@@ -269,15 +307,52 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
               </>
             ) : null}
             {!verification &&
+              !unlinkedUser &&
+              role === "child" &&
+              mode === "login" && (
+                <p className="account-help">
+                  Using the same email as your parent? Enter the family
+                  account’s email and password to open the child dashboard.
+                </p>
+              )}
+            {!verification &&
               role === "child" &&
               (mode === "signup" || unlinkedUser) && (
                 <label>
                   Family code
-                  <input name="family-code" autoComplete="off" required />
-                  <small>
-                    Ask your parent for the code from their dashboard.
+                  <input
+                    name="family-code"
+                    autoComplete="off"
+                    aria-describedby="family-code-help"
+                    required
+                  />
+                  <small id="family-code-help">
+                    Ask your parent to open{" "}
+                    <strong>
+                      Parent dashboard → Link a child account → Create family
+                      code
+                    </strong>
+                    . Paste that code here to link your separate account to the
+                    family.
                   </small>
                 </label>
+              )}
+            {!verification &&
+              !unlinkedUser &&
+              role === "child" &&
+              mode === "signup" && (
+                <button
+                  className="button outline"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setMode("login");
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  Use the parent’s email instead
+                </button>
               )}
             <button
               className="button primary"

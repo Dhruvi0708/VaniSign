@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { mountLearning } from "./learningController";
-import { AccountGate, type AccountSession } from "./AccountGate";
+import {
+  AccountGate,
+  rememberDashboard,
+  type AccountSession,
+} from "./AccountGate";
 import {
   backend,
   createFamilySync,
@@ -619,7 +623,7 @@ interface LearningPageProps {
 }
 
 function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
-  const role: FamilyRole | undefined = cloud?.account.role;
+  const role: FamilyRole | undefined = cloud?.view;
   useEffect(() => {
     const cleanup = mountLearning(cloud?.sync, role);
     const online = () => {
@@ -717,9 +721,10 @@ function LearningApp() {
 
   const openSession = useCallback(
     (session: AccountSession, openDashboard = false) => {
-      if (openDashboard)
-        location.hash =
-          session.account.role === "parent" ? "dashboard" : "child-home";
+      if (openDashboard) {
+        rememberDashboard(session.userId, session.view);
+        location.hash = session.view === "parent" ? "dashboard" : "child-home";
+      }
       setCloud({
         ...session,
         sync: createFamilySync(session.userId, session.account, setSyncStatus),
