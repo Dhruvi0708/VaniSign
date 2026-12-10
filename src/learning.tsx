@@ -1,11 +1,19 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { mountLearning } from "./learningController";
+import { AccountGate, type AccountSession } from "./AccountGate";
+import {
+  backend,
+  createFamilySync,
+  inviteChild,
+  type FamilySync,
+} from "./familyBackend";
+import type { FamilyRole } from "./learningState";
 import lessonVideo from "../assets/digestion-lesson.mp4?url";
 import "../styles.css";
 
-function FamilySetup() {
+function FamilySetup({ isCloud }: { isCloud: boolean }) {
   return (
     <section
       className="workspace full"
@@ -17,7 +25,10 @@ function FamilySetup() {
       <h2 id="setup-title">Who is learning today?</h2>
       <p>
         Tell us who is learning and how much Indian Sign Language each person
-        knows. Your profile stays on this device.
+        knows.{" "}
+        {isCloud
+          ? "Your profile syncs across your signed-in devices."
+          : "This demo profile stays on this device."}
       </p>
       <form id="family-form" className="setup-form">
         <label>
@@ -383,7 +394,13 @@ function Together() {
   );
 }
 
-function ProgressDashboard() {
+function ProgressDashboard({
+  canInvite,
+  childLinked,
+}: {
+  canInvite: boolean;
+  childLinked: boolean;
+}) {
   return (
     <section
       className="workspace"
@@ -405,6 +422,23 @@ function ProgressDashboard() {
       <a className="button outline" href="#together">
         Practise together ↗
       </a>
+      {canInvite && (
+        <div className="lesson-next">
+          <div>
+            <h3>Parent dashboard</h3>
+            <p>Manage your family and practise the signs from the lesson.</p>
+          </div>
+          <div className="actions compact">
+            <a className="button primary" href="#parents">
+              Practise signs
+            </a>
+            <a className="button outline" href="#setup">
+              Edit family profile
+            </a>
+          </div>
+        </div>
+      )}
+      {canInvite && <InviteLearner childLinked={childLinked} />}
     </section>
   );
 }
@@ -478,8 +512,126 @@ function SignDialog() {
   );
 }
 
-function LearningPage() {
-  useEffect(mountLearning, []);
+function InviteLearner({ childLinked }: { childLinked: boolean }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+
+  async function generateCode() {
+    setBusy(true);
+    setStatus("");
+    try {
+      setCode(await inviteChild());
+    } catch (reason) {
+      setStatus(
+        reason instanceof Error ? reason.message : "Could not create a code.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="parent-notes invite-card">
+      <h3>Link a child account</h3>
+      {childLinked ? (
+        <p>A child account is linked to this family.</p>
+      ) : (
+        <>
+          <p>
+            Create a one-time code for your child to use when signing up. It
+            expires after 24 hours.
+          </p>
+          <button
+            className="button outline"
+            type="button"
+            disabled={busy}
+            onClick={generateCode}
+          >
+            {code ? "Replace code" : "Create family code"}
+          </button>
+          {code && (
+            <label className="invite-code">
+              Family code
+              <input
+                readOnly
+                value={code}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+              <button
+                className="button outline"
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(code);
+                    setStatus("Code copied.");
+                  } catch {
+                    setStatus("Select the code and copy it.");
+                  }
+                }}
+              >
+                Copy code
+              </button>
+            </label>
+          )}
+          <p role="status">{status}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ChildDashboard() {
+  return (
+    <section
+      className="workspace"
+      id="child-home"
+      aria-labelledby="child-welcome"
+      hidden
+    >
+      <p className="section-label">Child dashboard</p>
+      <h2 id="child-welcome"></h2>
+      <p>
+        Pick a lesson, explore it in Indian Sign Language, then try the picture
+        quiz.
+      </p>
+      <p id="child-progress" className="learner-context" role="status"></p>
+      <div className="actions">
+        <a className="button primary" href="#chapters">
+          Choose a lesson
+        </a>
+        <a className="button outline" href="#together">
+          Play sign and point
+        </a>
+      </div>
+    </section>
+  );
+}
+
+interface CloudSession extends AccountSession {
+  sync: FamilySync;
+}
+
+interface LearningPageProps {
+  cloud: CloudSession | null;
+  syncStatus: string;
+  onLogout(): void;
+}
+
+function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
+  const role: FamilyRole | undefined = cloud?.account.role;
+  useEffect(() => {
+    const cleanup = mountLearning(cloud?.sync, role);
+    const online = () => {
+      void cloud?.sync.flush();
+    };
+    window.addEventListener("online", online);
+    online();
+    return () => {
+      window.removeEventListener("online", online);
+      cleanup();
+    };
+  }, [cloud, role]);
   return (
     <>
       <DigestiveArt />
@@ -494,12 +646,17 @@ function LearningPage() {
           Vani<span>Sign</span>
         </a>
         <nav className="screen-nav" aria-label="Learning screens">
+          {role === "child" && <a href="#child-home">My dashboard</a>}
+          {role === "parent" && <a href="#dashboard">Parent dashboard</a>}
           <a href="#chapters">Lessons</a>
-          <a href="#parents">Parent practice</a>
+          {role !== "child" && <a href="#parents">Parent practice</a>}
           <a href="#together">Together</a>
-          <a href="#dashboard">Progress</a>
-          <a href="#setup">Family setup</a>
+          {!role && <a href="#dashboard">Progress</a>}
+          {role !== "child" && <a href="#setup">Family setup</a>}
         </nav>
+        <button className="button outline" onClick={onLogout}>
+          {cloud ? "Sign out" : "Sign in"}
+        </button>
       </header>
       <main id="main" tabIndex={-1}>
         <div className="wrap screen-top">
@@ -507,15 +664,33 @@ function LearningPage() {
             ← Back to welcome
           </a>
         </div>
+        {cloud && (
+          <div className="wrap sync-row">
+            <p role="status">{syncStatus}</p>
+            {syncStatus.startsWith("Progress is waiting") && (
+              <button
+                className="button outline"
+                type="button"
+                onClick={() => void cloud.sync.flush()}
+              >
+                Retry sync
+              </button>
+            )}
+          </div>
+        )}
         <div className="workspaces wrap">
-          <FamilySetup />
+          <ChildDashboard />
+          <FamilySetup isCloud={!!cloud} />
           <ChapterPicker />
           <WatchLesson />
           <ExploreLesson />
           <PictureQuiz />
           <ParentPractice />
           <Together />
-          <ProgressDashboard />
+          <ProgressDashboard
+            canInvite={role === "parent"}
+            childLinked={!!cloud?.account.childLinked}
+          />
           <AboutIsl />
         </div>
         <SignDialog />
@@ -533,4 +708,58 @@ function LearningPage() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<LearningPage />);
+function LearningApp() {
+  const [cloud, setCloud] = useState<CloudSession | null>(null);
+  const [demo, setDemo] = useState(location.hash === "#about");
+  const [syncStatus, setSyncStatus] = useState("");
+  const [logoutError, setLogoutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  const openSession = useCallback(
+    (session: AccountSession, openDashboard = false) => {
+      if (openDashboard)
+        location.hash =
+          session.account.role === "parent" ? "dashboard" : "child-home";
+      setCloud({
+        ...session,
+        sync: createFamilySync(session.userId, session.account, setSyncStatus),
+      });
+    },
+    [],
+  );
+
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setLogoutError("");
+    try {
+      if (cloud && backend) {
+        await cloud.sync.flush();
+        const result = await backend.auth.signOut();
+        if (result.error) throw new Error(result.error.message);
+        cloud.sync.stop();
+      }
+      setCloud(null);
+      setDemo(false);
+      location.hash = "account";
+    } catch {
+      setLogoutError(
+        "Could not sign out. Check your connection and try again.",
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  if (!cloud && !demo)
+    return <AccountGate onReady={openSession} onDemo={() => setDemo(true)} />;
+  return (
+    <LearningPage
+      cloud={cloud}
+      syncStatus={logoutError || syncStatus}
+      onLogout={() => void signOut()}
+    />
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<LearningApp />);

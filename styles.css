@@ -317,3 +317,25 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 }
 
 #digestion-player{aspect-ratio:20/9;object-fit:contain}
+
+/* Accounts and family dashboards */
+.account-layout{max-width:725px;margin-block:40px 65px}
+.account-panel h1{font-size:clamp(29px,5vw,46px);margin:8px 0 11px}
+.account-form{display:grid;gap:15px;margin:20px 0 17px}
+.account-form label:not(.role-option),.invite-code{display:grid;gap:6px;font-weight:700;font-size:14px}
+.account-form input:not([type=radio]),.invite-code input{min-height:44px;min-width:0;padding:8px 11px;border:1px solid #cfc4e5;border-radius:10px;background:white;color:var(--ink)}
+.account-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;border:0;margin:0}
+.account-roles legend{padding:0;margin-bottom:7px;font-weight:700}
+.role-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbf8ff;cursor:pointer}
+.role-option:has(input:checked){border-color:#7057d1;background:#eee7ff}
+.role-option input{accent-color:var(--purple);width:18px;height:18px;flex:none}
+.role-option small,.account-form label small{color:var(--muted);line-height:1.35;font-weight:400}
+.account-demo{margin-left:8px;color:var(--purple);background:transparent}
+.account-panel .account-error{color:#932d26}
+.sync-row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-top:4px}
+.sync-row+.workspaces{display:block;margin-top:10px;min-height:55svh}
+.sync-row+.workspaces>.workspace{max-width:960px;margin-inline:auto}
+.invite-card{margin-top:18px}
+.invite-code{margin-top:12px;justify-items:start}
+.invite-code input{width:min(100%,420px)}
+@media(max-width:480px){.account-roles{grid-template-columns:1fr}.account-demo{margin-left:0}.account-layout{margin-block:25px 40px}}

@@ -7,13 +7,12 @@ import {
   weeklyWords,
 } from "./lessonContent";
 
-type ConceptStatus = "learning" | "understood" | "needs practice";
-interface LearningState {
-  family: Record<string, string | undefined>;
-  concepts: Record<string, ConceptStatus | undefined>;
-  practised: string[];
-  sessions: number;
-}
+import type { FamilySync } from "./familyBackend";
+import {
+  emptyLearningState,
+  type FamilyRole,
+  type LearningState,
+} from "./learningState";
 
 interface LearningElements {
   "family-form": HTMLFormElement;
@@ -43,7 +42,7 @@ function byId<K extends string>(
     : HTMLElement;
 }
 
-export function mountLearning() {
+export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   const listeners = new AbortController();
 
   function on<K extends keyof HTMLElementEventMap>(
@@ -64,14 +63,14 @@ export function mountLearning() {
       return {};
     }
   }
-  const state: LearningState = {
-    family: {},
-    concepts: {},
-    practised: [],
-    sessions: 0,
-    ...load(),
-  };
+  const state = sync
+    ? structuredClone(sync.initial)
+    : { ...emptyLearningState(), ...load() };
   function save() {
+    if (sync) {
+      sync.save(state);
+      return true;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(state));
       return true;
@@ -119,7 +118,7 @@ export function mountLearning() {
     }
   }
   const familyForm = byId("family-form");
-  let afterSetup = "chapters";
+  let afterSetup = role === "parent" ? "dashboard" : "chapters";
   let focusedConcept: number | null = null;
   const hasFamily = () =>
     ["learner", "parent", "grade", "learnerLevel", "parentLevel"].every(
@@ -163,9 +162,12 @@ export function mountLearning() {
     }
     state.family = family;
     language.value = state.family.language ?? "en";
-    byId("family-status").textContent = save()
-      ? "Family profile saved on this device."
-      : "Family profile updated for this visit.";
+    const saved = save();
+    byId("family-status").textContent = sync
+      ? "Family profile updated. Check sync status above."
+      : saved
+        ? "Family profile saved on this device."
+        : "Family profile updated for this visit.";
     renderNotes();
     renderProgress();
     location.hash = afterSetup;
@@ -387,6 +389,9 @@ export function mountLearning() {
       ({ id }) => state.concepts[id] === "understood",
     ).length;
     const learner = state.family.learner || "Aarav";
+    byId("child-welcome").textContent = "Ready to learn, " + learner + "?";
+    byId("child-progress").textContent =
+      `${count} of ${concepts.length} concepts understood`;
     byId("dashboard-summary").textContent =
       `${learner} understood ${count} of ${concepts.length} concepts · ${state.sessions} shared activities completed`;
     byId("concept-progress").value = count;
@@ -455,11 +460,12 @@ export function mountLearning() {
     byId("toggle-practice").textContent = state.practised.includes(word)
       ? "Undo practice tick"
       : "Mark as practised";
-    byId("toggle-practice").hidden = !source;
+    byId("toggle-practice").hidden = !source || role === "child";
     byId("camera-status").textContent = "";
     dialog.showModal();
   }
   on(byId("toggle-practice"), "click", () => {
+    if (role === "child") return;
     if (state.practised.includes(activeWord))
       state.practised = state.practised.filter((word) => word !== activeWord);
     else state.practised.push(activeWord);
@@ -669,8 +675,21 @@ export function mountLearning() {
   });
   function showScreen(moveFocus = false) {
     const requested = location.hash.slice(1);
+    const defaultScreen =
+      role === "child"
+        ? "child-home"
+        : role === "parent"
+          ? "dashboard"
+          : "chapters";
+    const childBlocked =
+      role === "child" && ["setup", "parents", "dashboard"].includes(requested);
+    if (childBlocked) {
+      location.replace("#" + defaultScreen);
+      return;
+    }
     const destination =
-      screens.find((section) => section.id === requested) ?? byId("chapters");
+      screens.find((section) => section.id === requested) ??
+      byId(defaultScreen);
     if (!hasFamily() && !["setup", "about"].includes(destination.id)) {
       afterSetup = ["watch", "learn", "quiz"].includes(destination.id)
         ? "chapters"

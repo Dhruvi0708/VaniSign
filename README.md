@@ -16,7 +16,7 @@ The demo uses the **human digestive system** to show how this can work. A learne
 
 ### Family setup and lesson selection
 
-On a first visit, families enter the learner’s name, class, school board, and ISL experience. They also enter the parent’s name and ISL experience and choose Hindi or English for the parent’s notes. This profile is saved in the current browser.
+Parents create an account and verify their email, then save the learner’s name, class, school board, and ISL experience. The parent dashboard can generate a one-time family code for the child’s separate account. Signing in as a child opens lessons, picture quizzes, and the shared game. Signing in as a parent opens family setup, sign practice, and learner progress.
 
 Lesson selection happens afterward. Choose **Science → Human digestive system**, then select a single concept or the whole chapter. The five concepts are the mouth, food pipe, stomach, small intestine, and large intestine.
 
@@ -50,6 +50,8 @@ npm run dev
 
 Open [VaniSign on your computer](http://localhost:5173/). Run `npm run build` to check the types and build the production site into `dist/`. Run `npm run preview` to serve the built site locally. The digestion video is bundled with the site. An internet connection is needed to open dictionary links. Camera practice requires browser permission.
 
+For cloud accounts, copy `.env.example` to `.env.local` and provide your InsForge project URL and public anonymous key. Link the intended InsForge project and apply the migration in `migrations/`. Set the same two public variables in Vercel for production builds. Keep the InsForge admin key server-side. The device-only demo remains available without backend configuration.
+
 To try the full flow, open **Learn a lesson**, complete family setup, and choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
 
 ## How it works
@@ -65,7 +67,7 @@ To try the full flow, open **Learn a lesson**, complete family setup, and choose
 | [vite.config.mts](vite.config.mts) | Vite configuration for the two page entries |
 | [vercel.json](vercel.json) | Production build and output settings for Vercel |
 
-The frontend uses React, TypeScript, and Vite with shared CSS. It stores the family profile and progress in local storage, so this demo’s progress is specific to the browser and address used. The lesson content and quiz feedback are built in and run without an AI service.
+The frontend uses React, TypeScript, and Vite with shared CSS. InsForge handles authentication, while PostgreSQL stores the family profile, concept progress, sign practice, and completed games for linked accounts. The dashboard reads the latest saved progress when a family member opens the app. The device-only demo stores progress in the browser. The lesson content and quiz feedback are built in.
 
 ## ISL content and accessibility
 

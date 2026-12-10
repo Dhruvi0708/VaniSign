@@ -92,8 +92,8 @@ function WelcomePage() {
           <a href="learning.html#together">Together</a>
           <a href="learning.html#about">About ISL</a>
         </nav>
-        <a className="button dark nav-action" href="learning.html#setup">
-          Set up family <span aria-hidden="true">↗</span>
+        <a className="button dark nav-action" href="learning.html#account">
+          Sign in <span aria-hidden="true">↗</span>
         </a>
       </header>
       <main id="main">
@@ -164,7 +164,7 @@ function WelcomePage() {
           <div className="welcome-heading">
             <h2 id="overview-title">Choose how to learn</h2>
             <p>
-              Start with an activity. New families will set up a profile first.
+              Start with an activity, or sign in to pick up where you left off.
             </p>
           </div>
           <div className="paths">
@@ -329,10 +329,10 @@ function WelcomePage() {
               </a>
             </div>
             <div>
-              <h3>What stays on this device</h3>
+              <h3>Progress and privacy</h3>
               <p>
-                Your family profile, quiz progress, and practice ticks stay in
-                this browser. The optional camera mirror shows a live preview
+                Signed-in families can continue on another device. Demo progress
+                stays in this browser. The camera mirror shows a live preview
                 without recording.
               </p>
             </div>
