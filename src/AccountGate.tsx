@@ -53,7 +53,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
   const [unlinkedUser, setUnlinkedUser] = useState<string>();
   const [verification, setVerification] = useState<{
     email: string;
-    code: string;
+    view: FamilyRole;
   }>();
   const [busy, setBusy] = useState(!!backend);
   const [message, setMessage] = useState("");
@@ -87,16 +87,16 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
     };
   }, [onReady]);
 
-  async function finish(userId: string, code: string, createFamily: boolean) {
+  async function finish(userId: string, view: FamilyRole, createFamily: boolean) {
     const account = await getAccount();
     if (account) {
-      if (account.role === "child" && role === "parent") {
+      if (account.role === "child" && view === "parent") {
         await backend!.auth.signOut();
         throw new Error("This is a child account. Choose Child to sign in.");
       }
       if (
         account.role === "parent" &&
-        role === "child" &&
+        view === "child" &&
         !account.profile.learner
       ) {
         await backend!.auth.signOut();
@@ -104,10 +104,10 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
           "Sign in as Parent and save the family profile before opening the child dashboard.",
         );
       }
-      onReady({ userId, account, view: role }, true);
+      onReady({ userId, account, view }, true);
     } else if (createFamily) {
       setUnlinkedUser(userId);
-      const linked = await enroll(role, code);
+      const linked = await enroll();
       onReady({ userId, account: linked, view: linked.role }, true);
     } else {
       setUnlinkedUser(userId);
@@ -123,20 +123,9 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
-    const code = String(form.get("family-code") ?? "").trim();
     try {
-      if (
-        !verification &&
-        role === "child" &&
-        (mode === "signup" || unlinkedUser) &&
-        !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code)
-      ) {
-        throw new Error(
-          "Enter the complete family code from your parent’s dashboard.",
-        );
-      }
       if (unlinkedUser) {
-        const account = await enroll(role, code);
+        const account = await enroll();
         onReady({ userId: unlinkedUser, account, view: account.role }, true);
       } else if (verification) {
         const { data, error } = await backend.auth.verifyEmail({
@@ -148,8 +137,8 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
         if (data?.user)
           await finish(
             data.user.id,
-            verification.code,
-            role === "parent" || !!verification.code,
+            verification.view,
+            verification.view === "parent",
           );
         else {
           setMode("login");
@@ -167,7 +156,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
         if (data?.requireEmailVerification) {
           const config = await backend.auth.getPublicAuthConfig();
           if (config.data?.verifyEmailMethod === "code")
-            setVerification({ email, code });
+            setVerification({ email, view: "parent" });
           else {
             setMode("login");
             setMessage(
@@ -175,7 +164,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
             );
           }
         } else if (data?.user) {
-          await finish(data.user.id, code, true);
+          await finish(data.user.id, "parent", true);
         }
       } else {
         const { data, error } = await backend.auth.signInWithPassword({
@@ -185,7 +174,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
         if (error?.statusCode === 403) {
           const config = await backend.auth.getPublicAuthConfig();
           if (config.data?.verifyEmailMethod === "code") {
-            setVerification({ email, code: "" });
+            setVerification({ email, view: role });
             setMessage(
               "Verify your email to continue. You can request a new code below.",
             );
@@ -193,7 +182,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
           }
         }
         if (error) throw new Error(error.message);
-        if (data?.user) await finish(data.user.id, code, false);
+        if (data?.user) await finish(data.user.id, role, false);
       }
     } catch (reason) {
       setError(errorMessage(reason));
@@ -223,17 +212,19 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
           <p className="section-label">VaniSign accounts</p>
           <h1 id="account-title">
             {unlinkedUser
-              ? "Connect your account"
+              ? "Finish family setup"
               : verification
                 ? "Verify your email"
                 : mode === "signup"
-                  ? "Create your account"
+                  ? "Create a family account"
                   : "Welcome back"}
           </h1>
           <p>
             {verification
               ? `Enter the verification code sent to ${verification.email}.`
-              : "Choose how you’ll use VaniSign. Your family profile and progress follow you across devices."}
+              : unlinkedUser || mode === "signup"
+                ? "Set up one account for your family. You can choose the Parent or Child dashboard when you sign in."
+                : "Use your family email and password, then choose the dashboard you want to open."}
           </p>
           {!backend && (
             <p role="status">
@@ -242,7 +233,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
             </p>
           )}
           <form className="account-form" onSubmit={submit}>
-            {!verification && (
+            {!verification && !unlinkedUser && mode === "login" && (
               <fieldset className="account-roles" disabled={busy}>
                 <legend>Choose your role</legend>
                 {(["parent", "child"] as const).map((option) => (
@@ -315,45 +306,6 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
                   account’s email and password to open the child dashboard.
                 </p>
               )}
-            {!verification &&
-              role === "child" &&
-              (mode === "signup" || unlinkedUser) && (
-                <label>
-                  Family code
-                  <input
-                    name="family-code"
-                    autoComplete="off"
-                    aria-describedby="family-code-help"
-                    required
-                  />
-                  <small id="family-code-help">
-                    Ask your parent to open{" "}
-                    <strong>
-                      Parent dashboard → Link a child account → Create family
-                      code
-                    </strong>
-                    . Paste that code here to link your separate account to the
-                    family.
-                  </small>
-                </label>
-              )}
-            {!verification &&
-              !unlinkedUser &&
-              role === "child" &&
-              mode === "signup" && (
-                <button
-                  className="button outline"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setMode("login");
-                    setError("");
-                    setMessage("");
-                  }}
-                >
-                  Use the parent’s email instead
-                </button>
-              )}
             <button
               className="button primary"
               disabled={busy || !backend}
@@ -362,7 +314,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
               {busy
                 ? "Please wait…"
                 : unlinkedUser
-                  ? "Continue to dashboard"
+                  ? "Continue to family setup"
                   : verification
                     ? "Verify email"
                     : mode === "signup"
@@ -411,7 +363,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
                 setMessage("");
               }}
             >
-              {mode === "login" ? "Create an account" : "Back to sign in"}
+              {mode === "login" ? "Create a family account" : "Back to sign in"}
             </button>
           )}
           {unlinkedUser && (

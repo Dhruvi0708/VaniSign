@@ -10,7 +10,6 @@ import {
 import {
   backend,
   createFamilySync,
-  inviteChild,
   type FamilySync,
 } from "./familyBackend";
 import type { FamilyRole } from "./learningState";
@@ -398,13 +397,7 @@ function Together() {
   );
 }
 
-function ProgressDashboard({
-  canInvite,
-  childLinked,
-}: {
-  canInvite: boolean;
-  childLinked: boolean;
-}) {
+function ProgressDashboard({ isParent }: { isParent: boolean }) {
   return (
     <section
       className="workspace"
@@ -426,7 +419,7 @@ function ProgressDashboard({
       <a className="button outline" href="#together">
         Practise together ↗
       </a>
-      {canInvite && (
+      {isParent && (
         <div className="lesson-next">
           <div>
             <h3>Parent dashboard</h3>
@@ -442,7 +435,7 @@ function ProgressDashboard({
           </div>
         </div>
       )}
-      {canInvite && <InviteLearner childLinked={childLinked} />}
+
     </section>
   );
 }
@@ -513,75 +506,6 @@ function SignDialog() {
         Mark as practised
       </button>
     </dialog>
-  );
-}
-
-function InviteLearner({ childLinked }: { childLinked: boolean }) {
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
-
-  async function generateCode() {
-    setBusy(true);
-    setStatus("");
-    try {
-      setCode(await inviteChild());
-    } catch (reason) {
-      setStatus(
-        reason instanceof Error ? reason.message : "Could not create a code.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="parent-notes invite-card">
-      <h3>Link a child account</h3>
-      {childLinked ? (
-        <p>A child account is linked to this family.</p>
-      ) : (
-        <>
-          <p>
-            Create a one-time code for your child to use when signing up. It
-            expires after 24 hours.
-          </p>
-          <button
-            className="button outline"
-            type="button"
-            disabled={busy}
-            onClick={generateCode}
-          >
-            {code ? "Replace code" : "Create family code"}
-          </button>
-          {code && (
-            <label className="invite-code">
-              Family code
-              <input
-                readOnly
-                value={code}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <button
-                className="button outline"
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(code);
-                    setStatus("Code copied.");
-                  } catch {
-                    setStatus("Select the code and copy it.");
-                  }
-                }}
-              >
-                Copy code
-              </button>
-            </label>
-          )}
-          <p role="status">{status}</p>
-        </>
-      )}
-    </div>
   );
 }
 
@@ -691,10 +615,7 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
           <PictureQuiz />
           <ParentPractice />
           <Together />
-          <ProgressDashboard
-            canInvite={role === "parent"}
-            childLinked={!!cloud?.account.childLinked}
-          />
+          <ProgressDashboard isParent={role === "parent"} />
           <AboutIsl />
         </div>
         <SignDialog />

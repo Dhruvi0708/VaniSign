@@ -12,7 +12,6 @@ export interface FamilyAccount {
   concepts: LearningState["concepts"];
   signs: Record<string, boolean>;
   sessions: number;
-  childLinked: boolean;
 }
 
 interface ProgressWrite {
@@ -36,14 +35,11 @@ async function rpc<T>(
 
 export const getAccount = () => rpc<FamilyAccount | null>("vanisign_account");
 
-export function enroll(role: FamilyRole, code: string) {
+export function enroll() {
   return rpc<FamilyAccount>("vanisign_enroll", {
-    p_role: role,
-    p_code: role === "child" ? code : null,
+    p_role: "parent",
   });
 }
-
-export const inviteChild = () => rpc<string>("vanisign_child_invite");
 
 export function createFamilySync(
   userId: string,
