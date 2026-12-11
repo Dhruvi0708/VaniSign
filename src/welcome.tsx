@@ -173,7 +173,7 @@ function WelcomePage() {
             </button>
           </div>
           <div ref={heroRef} className="story-hero-art">
-            <StorybookWorld priority />
+            <StorybookWorld priority cover />
           </div>
         </section>
 

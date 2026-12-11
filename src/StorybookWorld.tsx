@@ -1,4 +1,5 @@
 import flyingBook from "../assets/storybook-flight.webp";
+import coverArt from "../assets/storybook-paper-flight.webp";
 import "./storybookTheme.css";
 
 export function StorybookBrand({ href }: { href: string }) {
@@ -14,22 +15,28 @@ export function StorybookBrand({ href }: { href: string }) {
   );
 }
 
-export function StorybookWorld({ priority = false }: { priority?: boolean }) {
+export function StorybookWorld({ priority = false, cover = false }: { priority?: boolean; cover?: boolean }) {
   return (
-    <figure className="story-flight">
+    <figure className={cover ? "story-flight story-flight--cover" : "story-flight"}>
       <span className="story-flight-orbit" aria-hidden="true" />
       <div className="story-flight-perspective">
         <div className="story-flight-tilt">
           <img
-            src={flyingBook}
-            alt="Two smiling children sit on a flying lavender storybook among clouds, stars, and a pencil"
-            width="1180"
-            height="940"
+            src={cover ? coverArt : flyingBook}
+            alt={cover
+              ? "Two smiling children ride an open storybook through clouds and lavender paper planes"
+              : "Two smiling children sit on a flying lavender storybook among clouds, stars, and a pencil"}
+            width={cover ? 1080 : 1180}
+            height={cover ? 960 : 940}
             fetchPriority={priority ? "high" : undefined}
           />
-          <span className="story-flight-letter story-flight-letter--a" aria-hidden="true">A</span>
-          <span className="story-flight-letter story-flight-letter--b" aria-hidden="true">b</span>
-          <span className="story-flight-letter story-flight-letter--c" aria-hidden="true">c</span>
+          {!cover && (
+            <>
+              <span className="story-flight-letter story-flight-letter--a" aria-hidden="true">A</span>
+              <span className="story-flight-letter story-flight-letter--b" aria-hidden="true">b</span>
+              <span className="story-flight-letter story-flight-letter--c" aria-hidden="true">c</span>
+            </>
+          )}
         </div>
       </div>
       <span className="story-flight-glints" aria-hidden="true" />
