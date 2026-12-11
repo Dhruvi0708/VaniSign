@@ -120,20 +120,23 @@ function downloadDraft(json: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function LessonDraftEditor({ draft, onChange }: { draft: LessonDraft; onChange: (draft: LessonDraft) => void }) {
+export function LessonDraftEditor({ draft, cached = false, onChange }: {
+  draft: LessonDraft; cached?: boolean; onChange: (draft: LessonDraft) => void;
+}) {
   const patch = (change: Partial<LessonDraft>) => onChange({ ...draft, ...change });
   const islVocabulary = draft.vocabulary.map(({ term }) => ({ term, ...retrieveVocabulary(term) }));
-  const json = JSON.stringify({ ...draft, islVocabulary }, null, 2);
+  const json = JSON.stringify({ ...draft, ...(cached && { generation: "cached-qwen-example" }), islVocabulary }, null, 2);
   return (
     <section className="local-draft-result" aria-label="Unreviewed lesson draft">
       <div className="studio-result-heading">
         <div>
-          <p className="section-label">Unreviewed draft</p>
+          <p className="section-label">{cached ? "Cached AI example · Unreviewed draft" : "Unreviewed draft"}</p>
           <h3>Review and edit</h3>
         </div>
         <button type="button" className="button outline" onClick={() => downloadDraft(json)}>Download draft JSON</button>
       </div>
       <p>Source · {draft.sourceName}</p>
+      {cached && <p>This example was generated earlier from the photosynthesis PDF. Loading it runs no inference.</p>}
       <p>Compare each section with its source passage before sharing. Your edits stay in the draft.</p>
       <details className="studio-section" open>
         <summary>Lesson overview and concepts</summary>

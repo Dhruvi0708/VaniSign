@@ -1,0 +1,114 @@
+{
+  "title": "Photosynthesis: How Plants Make Food",
+  "summary": "Plants use sunlight, water, and carbon dioxide to make sugars for food.",
+  "source": "S1",
+  "concepts": [
+    {
+      "title": "chlorophyll",
+      "explanation": "Chlorophyll is a green pigment in leaves that captures light energy during photosynthesis.",
+      "source": "S1"
+    },
+    {
+      "title": "sugars",
+      "explanation": "The sugars produced in photosynthesis are used by plants as food, providing energy for their growth and other metabolic processes.",
+      "source": "S1"
+    }
+  ],
+  "vocabulary": [
+    {
+      "term": "chlorophyll",
+      "meaning": "A green pigment found in leaves that captures light energy during photosynthesis.",
+      "source": "S1"
+    },
+    {
+      "term": "sugars",
+      "meaning": "The sugars produced in photosynthesis are used by plants as food, providing energy for their growth and other metabolic processes.",
+      "source": "S1"
+    },
+    {
+      "term": "light",
+      "meaning": "The energy source used in photosynthesis, captured by chlorophyll in leaves.",
+      "source": "S1"
+    }
+  ],
+  "sourceName": "photosynthesis.pdf",
+  "sources": [
+    {
+      "id": "S1",
+      "locator": "PDF page 1",
+      "excerpt": "VaniSign · Science demo Photosynthesis Plants make food Photosynthesis is how plants use sunlight, water, and carbon dioxide to make sugars. These sugars are food for the plant. Leaves collect light Leaves contain chlorophyll, a green pigment that captures light. Chlorophyll helps the plant use energy from sunlight during photosynthesis. Water and gases Plants take up water through their roots and carbon dioxide through their leaves. Photosynthesis releases oxygen into the air."
+    }
+  ],
+  "assessments": [
+    {
+      "source": "S1",
+      "quiz": {
+        "question": "Which word completes the textbook sentence? “Leaves collect light Leaves contain _____, a green pigment that captures light.”",
+        "choices": [
+          "sugars",
+          "chlorophyll",
+          "light"
+        ],
+        "correctChoice": 1,
+        "explanation": "Leaves collect light Leaves contain chlorophyll, a green pigment that captures light."
+      },
+      "retest": {
+        "question": "Which textbook term matches this meaning? A green pigment found in leaves that captures light energy during photosynthesis.",
+        "choices": [
+          "chlorophyll",
+          "light",
+          "sugars"
+        ],
+        "correctChoice": 0,
+        "explanation": "Leaves collect light Leaves contain chlorophyll, a green pigment that captures light."
+      }
+    },
+    {
+      "source": "S1",
+      "quiz": {
+        "question": "Which word completes the textbook sentence? “VaniSign · Science demo Photosynthesis Plants make food Photosynthesis is how plants use sunlight, water, and carbon dioxide to make _____.”",
+        "choices": [
+          "chlorophyll",
+          "sugars",
+          "light"
+        ],
+        "correctChoice": 1,
+        "explanation": "VaniSign · Science demo Photosynthesis Plants make food Photosynthesis is how plants use sunlight, water, and carbon dioxide to make sugars."
+      },
+      "retest": {
+        "question": "Which textbook term matches this meaning? The this term produced in photosynthesis are used by plants as food, providing energy for their growth and other metabolic processes.",
+        "choices": [
+          "sugars",
+          "light",
+          "chlorophyll"
+        ],
+        "correctChoice": 0,
+        "explanation": "VaniSign · Science demo Photosynthesis Plants make food Photosynthesis is how plants use sunlight, water, and carbon dioxide to make sugars."
+      }
+    }
+  ],
+  "parentNotes": {
+    "english": {
+      "text": "Plants make food using sunlight, water, and carbon dioxide.",
+      "source": "S1"
+    },
+    "hindi": {
+      "source": "S1",
+      "text": "इस अंश को अपने बच्चे के साथ पढ़ें। उससे “photosynthesis” शब्द ढूँढने और उसका अर्थ अपने शब्दों में बताने को कहें।",
+      "needsTranslation": true
+    }
+  },
+  "activities": [
+    {
+      "title": "Photosynthesis Matching",
+      "instructions": "Match the following words to their meanings.",
+      "source": "S1"
+    },
+    {
+      "title": "Leaf Talk",
+      "instructions": "Take turns explaining the passage about leaves and photosynthesis.",
+      "source": "S1"
+    }
+  ],
+  "reviewStatus": "unreviewed"
+}

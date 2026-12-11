@@ -9,13 +9,14 @@ export function LessonStudio() {
   const textId = useId();
   const job = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<ModelStatus>();
-  const [busy, setBusy] = useState<"check" | "read" | "generate">();
+  const [busy, setBusy] = useState<"check" | "read" | "generate" | "example">();
   const [text, setText] = useState("");
   const [firstPage, setFirstPage] = useState("1");
   const [pdf, setPdf] = useState<Extract<ChapterInput, { kind: "pdf" }>>();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<LessonDraft>();
+  const [cached, setCached] = useState(false);
   const length = pdf ? pdf.pages.reduce((total, page) => total + page.text.length, 0) : text.trim().length;
   useEffect(() => () => job.current?.abort(), []);
 
@@ -68,8 +69,22 @@ export function LessonStudio() {
     void run("generate", async (signal) => {
       const result = await requestLocal<LessonDraft>(localDraftRoute, signal, pdf ?? { kind: "text", text: text.trim() });
       if (!signal.aborted) {
+        setCached(false);
         setDraft(result);
         setNote("Lesson draft ready for review.");
+      }
+    });
+  }
+
+  function loadExample() {
+    void run("example", async (signal) => {
+      const response = await fetch("./demo/photosynthesis-cached.json", { signal });
+      if (!response.ok) throw new Error("The cached example could not be loaded.");
+      const result: LessonDraft = await response.json();
+      if (!signal.aborted) {
+        setCached(true);
+        setDraft(result);
+        setNote("Cached photosynthesis draft loaded.");
       }
     });
   }
@@ -78,6 +93,14 @@ export function LessonStudio() {
     <section id="lesson-studio" className="workspace lesson-studio" aria-labelledby="studio-title" hidden>
       <p className="section-label">For educators</p>
       <h2 id="studio-title">VaniSign AI Lesson Studio</h2>
+      <div className="studio-card">
+        <h3>Photosynthesis chapter demo</h3>
+        <p>Open a cached Qwen draft or download the source PDF to generate a fresh draft locally.</p>
+        <div className="actions compact">
+          <button className="button outline" type="button" disabled={!!busy} onClick={loadExample}>Load cached AI draft</button>
+          <a className="button outline" href="./demo/photosynthesis.pdf" download>Download chapter PDF</a>
+        </div>
+      </div>
       {!localSite ? (
         <p>For private AI drafting, run VaniSign locally with <code>npm run dev</code> and open it on localhost.</p>
       ) : (
@@ -140,12 +163,15 @@ export function LessonStudio() {
               }}>Cancel</button>}
             </div>
           </form>
-          <p role="status">{busy === "read" ? "Reading PDF on this device…" : busy === "generate"
-            ? "Qwen is drafting concepts, bilingual notes, activities, and questions. This can take a few minutes." : note}</p>
-          {error && <p className="local-draft-error" role="alert">{error}</p>}
-          {draft && <fieldset className="studio-editor" disabled={busy === "generate"}><LessonDraftEditor draft={draft} onChange={setDraft} /></fieldset>}
         </>
       )}
+      <p role="status">{busy === "read" ? "Reading PDF on this device…" : busy === "generate"
+        ? "Qwen is drafting concepts, bilingual notes, activities, and questions. This can take a few minutes."
+        : busy === "example" ? "Loading cached example…" : note}</p>
+      {error && <p className="local-draft-error" role="alert">{error}</p>}
+      {draft && <fieldset className="studio-editor" disabled={!!busy}>
+        <LessonDraftEditor draft={draft} cached={cached} onChange={setDraft} />
+      </fieldset>}
     </section>
   );
 }

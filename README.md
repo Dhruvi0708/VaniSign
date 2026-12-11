@@ -91,6 +91,44 @@ After a missed picture-quiz question on localhost, Qwen drafts a simpler explana
 
 The parent dashboard highlights digestive-system concepts that need practice. Ask Qwen about the lesson in English or Hindi, or choose Hindi replies for questions typed in Latin letters. Questions and the selected concept are sent to local Ollama. Lesson notes, ISLRTC vocabulary lookup, and Together Mode are available even when Ollama is offline or on the hosted site.
 
+### Demo runbook
+
+Install Node.js 22.12 or newer and [Ollama](https://ollama.com/download). Run these commands from a fresh checkout to use the device-only demo profile.
+
+```sh
+git clone https://github.com/Dhruvi0708/VaniSign.git
+cd VaniSign
+npm ci
+ollama pull qwen2.5:1.5b-instruct
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open Ollama before running `ollama pull`. If the Ollama app is closed and the CLI cannot connect, run `ollama serve` in a separate terminal. Open [the local demo](http://127.0.0.1:5173/), select **Begin your adventure**, then **Try the demo on this device**. For InsForge-backed accounts, copy `.env.example` to `.env.local`, set the project URL and public anon key, apply the migrations in order, and restart Vite. A new family account requires email verification when enabled in the InsForge project.
+
+- **Photosynthesis**. Open AI Lesson Studio. Download the [chapter PDF](public/demo/photosynthesis.pdf), choose **Check connection**, upload page 1, and select **Generate lesson draft**. Open **Important vocabulary and ISL sources** to see curated matches. Use **Load cached AI draft** to open the frozen Qwen output without Ollama. The editor labels it **Cached AI example · Unreviewed draft** and the JSON export records its origin. The cached draft retains Qwen’s Hindi translation review flag.
+- **Human digestive system**. Set up the family profile, choose Science and the digestive-system chapter, and open the picture quiz. A wrong answer offers the curated retest immediately. On localhost, open **AI retest · adult review** to inspect and optionally approve Qwen’s draft.
+- **Parent Companion**. Open the parent progress screen after a missed question. Select a concept marked **Needs practice** and ask in English or Hindi. Sign lookup uses curated ISLRTC entries independently of Qwen. On the hosted site, parents can use progress, sign practice, the companion’s lesson notes, vocabulary lookup and Together Mode, and the Studio’s cached example.
+
+Run `npm run build` for type checking and a production build. Run `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` to test the built site with local Ollama.
+
+### Architecture and model licenses
+
+- **Browser and Vercel**. React, TypeScript and Vite render the welcome screen, family dashboards, and lessons. Vercel serves the production static build. PDF.js extracts text and page positions in the browser. Curated vocabulary matching uses normalized exact matches and TF-IDF in the browser. Official embedded videos require internet access.
+- **Accounts and progress**. The InsForge SDK signs users in and invokes Postgres functions for family setup and progress. Family membership gates access, versioned checkpoints handle stale writes, and the browser queues pending saves. Parent and Child are dashboard choices for the same family credential.
+- **Local AI**. Vite’s local middleware checks the installed model and sends schema-constrained requests to Ollama on `127.0.0.1:11434`. It validates outputs before returning them to the Studio, supervised retest, or Parent Companion. The deployed static site has no Qwen endpoint. Chapter text and parent questions use the local service. Verified sign links come from the curated library.
+- **Licenses**. The exact Qwen2.5-1.5B-Instruct weights used by `qwen2.5:1.5b-instruct` are Apache License 2.0. The Ollama runtime uses the MIT License. The model weights are downloaded separately and are outside the website bundle. [Qwen model license](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/LICENSE) · [Ollama license](https://github.com/ollama/ollama/blob/main/LICENSE)
+
+### Prototype limits
+
+Photosynthesis is an editable Studio demo. The digestive system is the playable child lesson. Image-only PDFs need OCR or pasted text. The small local model can produce awkward wording or unusable translations, so Studio drafts need educator review and quiz drafts need adult approval. ISL coverage is limited to curated entries, with similar terms labelled as suggestions. A shared family credential means a child who knows the password can choose the Parent view.
+
+### Verification
+
+- Live local Qwen processed the photosynthesis PDF in Chrome. It produced two concepts, three terms, two quiz/retest pairs and two activities with references to PDF page 1. The Hindi parent note used the flagged translation fallback.
+- The digestive-system quiz accepted a validated Qwen retest after adult approval and retained the curated retest when the AI request failed. The Parent Companion answered real English and Hindi questions and showed lesson notes when Ollama was unavailable.
+- Chrome verified sign lookup, suggestion and unavailable states, and playback of the Cell and Chlorophyll videos at desktop size and with mobile emulation.
+- The Vercel sign-up, Parent and Child views, and video, diagram and quiz resume were exercised with a simulated InsForge session. The database migrations were tested in isolated Postgres for family isolation, idempotent saves and stale checkpoints. The live InsForge project returned its email verification settings and denied anonymous reads. Real email delivery and cross-device saves with a real account were outside these checks.
+
 ## How it works
 
 | File | Purpose |
