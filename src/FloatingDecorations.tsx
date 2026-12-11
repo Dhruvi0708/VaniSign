@@ -1,15 +1,20 @@
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 
 const decorations = [
-  { kind: "star", x: 5, y: 11, size: 27, angle: -13 },
-  { kind: "plane", x: 40, y: 14, size: 59, angle: -17 },
-  { kind: "star", x: 56, y: 12, size: 34, angle: 14 },
-  { kind: "plane", x: 86, y: 17, size: 69, angle: -11 },
-  { kind: "star", x: 97, y: 48, size: 24, angle: 19 },
-  { kind: "star", x: 46, y: 75, size: 22, angle: 5 },
-  { kind: "plane", x: 63, y: 88, size: 52, angle: 9 },
-  { kind: "star", x: 89, y: 83, size: 35, angle: -11 },
+  { kind: "star", x: 6, y: 14, size: 34, angle: -13 },
+  { kind: "plane", x: 41, y: 18, size: 73, angle: -17 },
+  { kind: "star", x: 56, y: 11, size: 42, angle: 14 },
+  { kind: "plane", x: 86, y: 15, size: 84, angle: -11 },
+  { kind: "star", x: 96, y: 48, size: 31, angle: 19 },
+  { kind: "star", x: 46, y: 76, size: 28, angle: 5 },
+  { kind: "plane", x: 64, y: 89, size: 65, angle: 9 },
+  { kind: "star", x: 88, y: 84, size: 43, angle: -11 },
+  { kind: "star", x: 4, y: 51, size: 30, angle: 12 },
+  { kind: "plane", x: 18, y: 89, size: 59, angle: -8 },
 ] as const;
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.max(min, Math.min(value, max));
 
 function Decoration({ kind }: { kind: (typeof decorations)[number]["kind"] }) {
   const gradient = useId();
@@ -75,21 +80,25 @@ export function FloatingDecorations({ active }: { active: boolean }) {
     const repel = () => {
       frame = 0;
       const bounds = layer.getBoundingClientRect();
-      const radius = Math.min(150, Math.max(102, bounds.width * .16));
-      const reach = Math.min(76, bounds.width * .14);
+      const radius = clamp(bounds.width * .19, 132, 195);
+      const reach = Math.min(116, bounds.width * .23);
       const positions = items.map((item) => ({
-        x: bounds.left + item.offsetLeft,
-        y: bounds.top + item.offsetTop,
+        x: item.offsetLeft,
+        y: item.offsetTop,
+        padding: item.offsetWidth * .6 + 11,
       }));
 
       items.forEach((item, index) => {
-        const dx = positions[index].x - x;
-        const dy = positions[index].y - y;
+        const point = positions[index];
+        const dx = bounds.left + point.x - x;
+        const dy = bounds.top + point.y - y;
         const distance = Math.hypot(dx, dy);
         const proximity = Math.max(0, 1 - distance / radius);
         const push = reach * proximity;
-        const pushX = distance > 0 ? dx / distance * push : push;
-        const pushY = distance > 0 ? dy / distance * push : 0;
+        const pushX = clamp(distance > 0 ? dx / distance * push : push,
+          Math.min(0, point.padding - point.x), Math.max(0, bounds.width - point.padding - point.x));
+        const pushY = clamp(distance > 0 ? dy / distance * push : 0,
+          Math.min(0, point.padding - point.y), Math.max(0, bounds.height - point.padding - point.y));
         item.style.setProperty("--push-x", `${pushX}px`);
         item.style.setProperty("--push-y", `${pushY}px`);
         item.style.setProperty("--push-angle", `${pushX / 5}deg`);
@@ -104,7 +113,6 @@ export function FloatingDecorations({ active }: { active: boolean }) {
     }, options);
     document.documentElement.addEventListener("pointerleave", reset, options);
     window.addEventListener("blur", reset, options);
-    window.addEventListener("scroll", reset, options);
     window.addEventListener("resize", reset, options);
     motion.addEventListener("change", reset, options);
     return () => {
@@ -114,7 +122,7 @@ export function FloatingDecorations({ active }: { active: boolean }) {
   }, [active]);
 
   return (
-    <div className="floating-decorations" ref={layerRef} aria-hidden="true">
+    <div className="floating-decorations" ref={layerRef} aria-hidden="true" hidden={!active}>
       {decorations.map(({ kind, x, y, size, angle }, index) => (
         <span
           key={index}

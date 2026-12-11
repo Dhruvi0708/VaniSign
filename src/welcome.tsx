@@ -139,7 +139,6 @@ function WelcomePage() {
       </header>
       <main id="main">
         <section className="story-hero wrap" aria-labelledby="hero-title">
-          <FloatingDecorations active={!showIntro} />
           <div className="story-hero-copy">
             <p className="story-eyebrow"><span aria-hidden="true">✦</span> A LITTLE WORLD FOR EVERY LEARNER</p>
             <h1 id="hero-title" ref={titleRef} tabIndex={-1}>
@@ -362,6 +361,7 @@ function WelcomePage() {
         <StorybookBrand href="#top" />
         <p>Learning together in Indian Sign Language</p>
       </footer>
+      <FloatingDecorations active={!showIntro} />
       <div ref={rippleRef} className="pointer-ripple" aria-hidden="true" />
       {showIntro && <IntroExperience onComplete={finishIntro} />}
     </>
