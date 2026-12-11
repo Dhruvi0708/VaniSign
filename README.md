@@ -69,7 +69,7 @@ ollama pull qwen2.5:1.5b-instruct
 npm run dev
 ```
 
-Open VaniSign on localhost and choose **AI Lesson Studio** in the learning navigation, or **Open AI Lesson Studio** in the lesson picker. Use **Check connection** to verify the model is available. Paste an excerpt of 80–6,500 characters or choose a text-based PDF up to 12 MB. The PDF reader extracts up to 24 pages and indicates when it uses only an excerpt. Scanned PDFs need text copied from another source.
+Open VaniSign on localhost and choose **AI Lesson Studio** in the learning navigation, or **Open AI Lesson Studio** in the lesson picker. Use **Check connection** to verify the model is available. Paste an excerpt of 80–6,500 characters or choose a text-based PDF up to 12 MB. Set **First PDF page** to the start of your chapter before choosing the file. The reader extracts up to 24 pages from there, within the character limit. References use PDF page positions. Scanned PDFs need text copied from another source.
 
 Qwen drafts simplified concepts, vocabulary, Hindi and English parent notes, paired quizzes and retests, and Together Mode activities. References show the PDF page or pasted-text paragraph and its source wording. The Studio checks that reference IDs resolve to real excerpts and builds quiz answers from words found in those excerpts. If Qwen returns unusable Hindi, the Studio supplies a Hindi reading prompt and flags it for editing. Educators can edit each field, change references, and download the current draft as JSON. All drafts are marked **Unreviewed**. Check facts, translations, and answer keys against the source before sharing. Drafts stay in the page for the current visit unless downloaded.
 

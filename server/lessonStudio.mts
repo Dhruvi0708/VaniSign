@@ -88,7 +88,7 @@ const isChapter = ajv.compile<ChapterInput>({
         type: "array", minItems: 1, maxItems: 24, items: {
           type: "object", additionalProperties: false, required: ["number", "text"],
           properties: {
-            number: { type: "integer", minimum: 1, maximum: 24 },
+            number: { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
             text: { type: "string", minLength: 1, maxLength: maxChapterLength },
           },
         },

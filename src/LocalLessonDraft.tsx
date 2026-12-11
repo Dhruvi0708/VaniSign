@@ -29,6 +29,7 @@ export function LessonStudio() {
   const [status, setStatus] = useState<ModelStatus>();
   const [busy, setBusy] = useState<"check" | "read" | "generate">();
   const [text, setText] = useState("");
+  const [firstPage, setFirstPage] = useState("1");
   const [pdf, setPdf] = useState<Extract<ChapterInput, { kind: "pdf" }>>();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -72,7 +73,7 @@ export function LessonStudio() {
     }
     void run("read", async (signal) => {
       const { extractChapter } = await import("./chapterPdf");
-      const result = await extractChapter(file, signal);
+      const result = await extractChapter(file, Number(firstPage), signal);
       if (signal.aborted) return;
       setPdf({ kind: "pdf", name: file.name, pages: result.pages });
       setNote(result.excerpt ? "Loaded an excerpt from the PDF. References use the PDF page numbers." : "PDF loaded. References use the PDF page numbers.");
@@ -106,7 +107,13 @@ export function LessonStudio() {
               : status?.message ?? "Check the local model connection to continue."}</p>
             <button className="button outline" type="button" disabled={!!busy} onClick={check}>Check connection</button>
           </div>
-          <form className="local-draft-form" onSubmit={generate}>
+          <form className="local-draft-form" onSubmit={generate} noValidate>
+            <label className="studio-field">
+              First PDF page
+              <input type="number" min="1" step="1" inputMode="numeric" disabled={!!busy}
+                value={firstPage} onChange={(event) => setFirstPage(event.target.value)} />
+            </label>
+            <small>Set the starting page before choosing your PDF.</small>
             <label className="file-label">
               Choose a chapter PDF
               <input type="file" accept="application/pdf,.pdf" disabled={!!busy} onChange={(event) => {
