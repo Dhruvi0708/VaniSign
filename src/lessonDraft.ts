@@ -2,6 +2,14 @@ export const localModel = "qwen2.5:1.5b-instruct";
 export const minChapterLength = 80;
 export const maxChapterLength = 6500;
 export const localDraftRoute = "/api/local-lesson";
+export const localRetestRoute = localDraftRoute + "/retest";
+
+export interface DigestiveRetest {
+  explanation: string;
+  question: string;
+  answerId: string;
+  sourceQuote: string;
+}
 
 export type ChapterInput =
   | { kind: "text"; text: string }

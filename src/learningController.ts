@@ -8,6 +8,7 @@ import {
 } from "./lessonContent";
 
 import type { FamilySync } from "./familyBackend";
+import { localRetestRoute, type DigestiveRetest } from "./lessonDraft";
 import {
   emptyLearningState,
   type FamilyRole,
@@ -31,6 +32,7 @@ interface LearningElements {
   previous: HTMLButtonElement;
   "next-round": HTMLButtonElement;
   "concept-progress": HTMLProgressElement;
+  "retest-preview": HTMLDetailsElement;
 }
 
 function byId<K extends string>(
@@ -319,7 +321,61 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   const quizNext = byId("quiz-next");
   const reteach = byId("reteach");
   const quizOptions = byId("quiz-options");
-  function showQuestion() {
+  const retestPreview = byId("retest-preview");
+  const retestStatus = byId("retest-status");
+  const retestDraft = byId("retest-draft");
+  const localRetests = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  let pendingRetest: AbortController | undefined;
+  let reviewedDraft: DigestiveRetest | undefined;
+
+  function clearRetestPreview() {
+    pendingRetest?.abort();
+    pendingRetest = undefined;
+    reviewedDraft = undefined;
+    retestPreview.open = false;
+    retestPreview.hidden = true;
+    retestDraft.hidden = true;
+  }
+
+  async function previewRetest(index: number) {
+    if (!localRetests) return;
+    clearRetestPreview();
+    const job = new AbortController();
+    pendingRetest = job;
+    const concept = concepts[question];
+    retestPreview.hidden = false;
+    retestStatus.textContent = "Preparing a local Qwen draft. The curated retest is ready now.";
+    try {
+      const response = await fetch(localRetestRoute, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "error",
+        body: JSON.stringify({ conceptId: concept.id, selectedId: concepts[index].id }),
+        signal: AbortSignal.any([job.signal, AbortSignal.timeout(31_000)]),
+      });
+      if (!response.ok) throw new Error("Retest unavailable");
+      const draft: DigestiveRetest = await response.json();
+      if (job.signal.aborted) return;
+      if (draft.answerId !== concept.id || draft.sourceQuote !== concept.text
+        || typeof draft.explanation !== "string" || typeof draft.question !== "string") {
+        throw new Error("Invalid retest");
+      }
+      byId("draft-explanation").textContent = draft.explanation;
+      byId("draft-question").textContent = draft.question;
+      byId("draft-answer").textContent = concept.title;
+      byId("draft-source").textContent = draft.sourceQuote;
+      reviewedDraft = draft;
+      retestDraft.hidden = false;
+      retestStatus.textContent = "Unreviewed Qwen draft. An adult can compare it with the chapter sentence before using it.";
+    } catch {
+      if (!job.signal.aborted) retestStatus.textContent = "The AI draft is unavailable. Use the curated retest above.";
+    } finally {
+      if (pendingRetest === job) pendingRetest = undefined;
+    }
+  }
+
+  function showQuestion(approved?: DigestiveRetest) {
+    clearRetestPreview();
     const concept = concepts[question];
     answerLocked = false;
     const position =
@@ -328,7 +384,10 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
         : "1 of 1";
     byId("quiz-count").textContent =
       `${retry ? "Retest" : "Picture quiz"} · Question ${position}`;
-    byId("quiz-prompt").textContent = retry ? concept.retry : concept.quiz;
+    byId("quiz-prompt").textContent = retry ? approved?.question ?? concept.retry : concept.quiz;
+    const explanation = byId("approved-reteach");
+    explanation.textContent = approved?.explanation ?? "";
+    explanation.hidden = !approved;
     quizResult.textContent = "";
     reteach.hidden = true;
     quizNext.hidden = true;
@@ -375,12 +434,17 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     byId("reteach-copy").textContent = concept.reteach;
     byId("reteach-picture").replaceChildren(artwork(concept.id, concept.crop));
     reteach.hidden = false;
+    void previewRetest(index);
   }
-  on(byId("retest"), "click", () => {
+  function startRetest(approved?: DigestiveRetest) {
     retry = true;
-    showQuestion();
+    showQuestion(approved);
     rememberLesson("quiz", question, retry);
     byId("quiz-prompt").focus();
+  }
+  on(byId("retest"), "click", () => startRetest());
+  on(byId("approve-retest"), "click", () => {
+    if (reviewedDraft) startRetest(reviewedDraft);
   });
   on(quizNext, "click", () => {
     const completed = finalQuestion() && quizNext.textContent === "Finish quiz";
@@ -784,6 +848,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
       return;
     }
     const screen = destination;
+    if (screen.id !== "quiz") clearRetestPreview();
     if (screen.id !== "watch") captureVideo(true);
     for (const section of screens) section.hidden = section !== screen;
     for (const link of screenLinks) {
@@ -836,6 +901,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   }
   showScreen();
   return () => {
+    clearRetestPreview();
     listeners.abort();
     stopFood();
     stopCamera();

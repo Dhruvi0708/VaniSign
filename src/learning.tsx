@@ -289,6 +289,7 @@ function PictureQuiz() {
       </p>
       <div className="quiz">
         <div className="section-label" id="quiz-count"></div>
+        <p id="approved-reteach" hidden></p>
         <h3 id="quiz-prompt" tabIndex={-1}></h3>
         <div
           id="quiz-options"
@@ -303,6 +304,19 @@ function PictureQuiz() {
           <button id="retest" className="button primary">
             Try a new question
           </button>
+          <details id="retest-preview" hidden>
+            <summary>AI retest · adult review</summary>
+            <p id="retest-status" role="status"></p>
+            <div id="retest-draft" hidden>
+              <p><strong>Explanation</strong> <span id="draft-explanation"></span></p>
+              <p><strong>Question</strong> <span id="draft-question"></span></p>
+              <p><strong>Expected answer</strong> <span id="draft-answer"></span></p>
+              <p><strong>Chapter reference</strong> <span id="draft-source"></span></p>
+              <button id="approve-retest" className="button outline" type="button">
+                Approve and start this retest
+              </button>
+            </div>
+          </details>
         </div>
         <button id="quiz-next" className="button primary" hidden>
           Next question

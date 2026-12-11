@@ -126,6 +126,9 @@ input,select{font:inherit;color:inherit}
 .picture-choice:hover,.picture-choice.chosen{background:#e8dcff;border-color:#8062d8}
 #reteach{margin-block:12px}
 #reteach-picture{margin-bottom:10px}
+#retest-preview{margin-top:12px}
+#retest-preview summary,.studio-sign-video summary{cursor:pointer}
+#retest-preview p{margin-block:8px}
 .game-map{margin-top:15px}
 .status-pill{background:#ede7ff;color:#49379c;border-radius:20px;padding:5px 10px;text-transform:capitalize;font-size:13px;font-weight:700}
 progress{width:100%;accent-color:var(--purple)}
@@ -235,6 +238,8 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 .studio-vocabulary li+li{margin-top:9px}
 .studio-vocabulary a{display:inline-block;color:var(--purple);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .studio-match-score{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;background:#ece4fa;color:#553275;font-size:12px;font-weight:700}
+.studio-sign-video{margin-block:8px}
+.studio-sign-video iframe{display:block;width:100%;max-width:560px;aspect-ratio:16/9;min-height:200px;margin-block:8px;border:0;border-radius:10px}
 .studio-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:680px){.studio-questions{grid-template-columns:1fr}}
 .local-draft-result pre{white-space:pre-wrap;overflow-wrap:anywhere}

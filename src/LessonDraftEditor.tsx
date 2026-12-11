@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { DraftQuestion, LessonDraft, SourcePassage } from "./lessonDraft";
 import { islDictionaryHome, retrieveVocabulary, type VocabularyMatch } from "./islVocabulary";
 
@@ -76,11 +77,35 @@ function VocabularySource({ match }: { match: VocabularyMatch }) {
                 ? `Find “${entry.source.headword}” in the ISLRTC dictionary index`
                 : `Open “${entry.source.headword}” · ISLRTC ${entry.source.kind}`}
             </a>
+            {exact && entry.source.kind === "learning video" && (
+              <SignVideo key={entry.source.url} url={entry.source.url} title={entry.source.headword} />
+            )}
+            {exact && entry.source.kind !== "learning video" && <p>No verified video for inline playback. See the ISLRTC source.</p>}
           </li>
         ))}
       </ul>}
       {!exact && <a href={islDictionaryHome} target="_blank" rel="noreferrer">Search the official ISLRTC dictionary</a>}
     </div>
+  );
+}
+
+function SignVideo({ url, title }: { url: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  const source = new URL(url);
+  const id = source.searchParams.get("v");
+  if (source.origin !== "https://www.youtube.com" || source.pathname !== "/watch"
+    || !id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+  return (
+    <details className="studio-sign-video" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Watch ISLRTC video in Studio</summary>
+      {open && <iframe
+        title={`ISLRTC video for ${title}`}
+        src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1`}
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />}
+      <p>If playback is unavailable here, use the ISLRTC source link above.</p>
+    </details>
   );
 }
 

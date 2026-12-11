@@ -1,9 +1,10 @@
 import { Buffer } from "node:buffer";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { draftFromChapter, LessonError, prepareChapter } from "./lessonStudio.mjs";
+import { draftDigestiveRetest } from "./digestiveRetest.mjs";
 import type { Plugin } from "vite";
 import {
-  localDraftRoute, localModel, maxChapterLength,
+  localDraftRoute, localRetestRoute, localModel, maxChapterLength,
   type ModelStatus,
 } from "../src/lessonDraft";
 
@@ -31,7 +32,7 @@ async function checkModel(signal: AbortSignal): Promise<ModelStatus> {
   }
 }
 
-async function readChapter(request: IncomingMessage) {
+async function readJson(request: IncomingMessage) {
   if (request.headers["content-type"]?.split(";")[0].trim() !== "application/json") {
     throw new LessonError(415, "Send the chapter as JSON.");
   }
@@ -48,7 +49,7 @@ async function readChapter(request: IncomingMessage) {
   let body;
   try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
   catch { throw new LessonError(400, "The chapter request was invalid."); }
-  return prepareChapter(body);
+  return body as unknown;
 }
 
 export function localLessonPlugin(): Plugin {
@@ -56,7 +57,7 @@ export function localLessonPlugin(): Plugin {
 
   async function handle(request: IncomingMessage, response: ServerResponse, next: () => void) {
     const path = request.url?.split("?")[0];
-    if (path !== localDraftRoute && path !== `${localDraftRoute}/status`) return next();
+    if (path !== localDraftRoute && path !== localRetestRoute && path !== `${localDraftRoute}/status`) return next();
     const send = (status: number, body: object) => {
       if (response.destroyed) return;
       response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -75,7 +76,7 @@ export function localLessonPlugin(): Plugin {
     if (request.method === "GET" && path.endsWith("/status")) {
       return send(200, await checkModel(controller.signal));
     }
-    if (request.method !== "POST" || path !== localDraftRoute) {
+    if (request.method !== "POST" || path === `${localDraftRoute}/status`) {
       return send(405, { message: "That operation is unavailable." });
     }
     if (generating) {
@@ -83,16 +84,20 @@ export function localLessonPlugin(): Plugin {
     }
     generating = true;
     try {
-      const chapter = await readChapter(request);
+      const input = await readJson(request);
+      const chapter = path === localDraftRoute ? prepareChapter(input) : undefined;
       const model = await checkModel(controller.signal);
       if (model.state !== "ready") throw new LessonError(503, model.message);
-      const draft = await draftFromChapter(chapter, controller.signal, (body, signal) =>
+      const chat = (body: object, signal: AbortSignal) =>
         ollamaRequest("/api/chat", signal, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
-        }));
-      send(200, draft);
+        });
+      const result = chapter
+        ? await draftFromChapter(chapter, controller.signal, chat)
+        : await draftDigestiveRetest(input, controller.signal, chat);
+      send(200, result);
     } catch (error) {
       request.resume();
       if (error instanceof LessonError) send(error.status, { message: error.message });

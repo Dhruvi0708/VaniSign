@@ -81,6 +81,12 @@ The Studio matches the draft’s vocabulary against the curated library in [islV
 
 The library distinguishes term-specific entries and learning videos from alphabetical dictionary lists. An index link names the headword to find on the page. Matching runs locally, uses a starter set of confirmed headwords, and assigns no model-generated signs. [Official ISLRTC dictionary](https://islrtc.nic.in/isl-dictionary/)
 
+Exact matches with a curated video can play inside the Studio. The player loads when an educator opens it and requires an internet connection. The original ISLRTC source link remains available.
+
+#### Digestive-system retests
+
+After a missed picture-quiz question on localhost, Qwen drafts a simpler explanation and one retest from the lesson's concept text. Open **AI retest · adult review** to compare the explanation, question and expected answer with the chapter sentence. Approving the draft starts a retest with the same picture choices and progress tracking. The curated retest is available immediately and is used on the hosted site or when resuming a saved retest.
+
 ## How it works
 
 | File | Purpose |
