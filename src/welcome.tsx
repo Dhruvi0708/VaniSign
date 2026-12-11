@@ -2,7 +2,38 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { IntroExperience, shouldPlayIntro, storybookPoster } from "./IntroExperience";
+import childrenArt from "../assets/storybook-children.webp";
+import parentsArt from "../assets/storybook-parents.webp";
+import togetherArt from "../assets/storybook-together.webp";
 import "../styles.css";
+
+const activityIllustrations = {
+  children: {
+    src: childrenArt,
+    symbol: "M5 5.5h14v13H5z M10 9l5 3-5 3z",
+  },
+  parents: {
+    src: parentsArt,
+    symbol: "M12 6c-2.5-1.8-5.8-2-9-1v13c3.2-1 6.5-.8 9 1 2.5-1.8 5.8-2 9-1V5c-3.2-1-6.5-.8-9 1Zm0 0v13",
+  },
+  together: {
+    src: togetherArt,
+    symbol: "M12 20S4 15.4 4 10a4.2 4.2 0 0 1 8-1.8 4.2 4.2 0 0 1 8 1.8c0 5.4-8 10-8 10Z M9 12l2 2 4-4",
+  },
+};
+
+function ActivityIllustration({ activity }: { activity: keyof typeof activityIllustrations }) {
+  const { src, symbol } = activityIllustrations[activity];
+  return (
+    <div className={`activity-art activity-art--${activity}`} aria-hidden="true">
+      <span className="activity-sparkles" />
+      <img src={src} alt="" width="720" height="420" loading="lazy" decoding="async" />
+      <span className="activity-art-icon">
+        <svg viewBox="0 0 24 24"><path d={symbol} /></svg>
+      </span>
+    </div>
+  );
+}
 
 function WelcomePage() {
   const rippleRef = useRef<HTMLDivElement>(null);
@@ -154,7 +185,7 @@ function WelcomePage() {
             <figure className="hero-photo storybook-hero">
               <img
                 src={storybookPoster}
-                alt="Two children rise from a lavender storybook with miniature trees, stars, and books"
+                alt="Two smiling children on a lavender storybook with miniature trees, stars, and books"
                 width="1000"
                 height="660"
                 fetchPriority="high"
@@ -193,12 +224,7 @@ function WelcomePage() {
           </div>
           <div className="paths">
             <article className="overview-card" id="for-children">
-              <div className="activity-art child-art" aria-hidden="true">
-                <svg className="diagram-picture" viewBox="0 0 240 300">
-                  <use href="#digestive-art" />
-                </svg>
-                <span className="art-bubble play-icon">▶</span>
-              </div>
+              <ActivityIllustration activity="children" />
               <div className="activity-copy">
                 <p className="section-label">For children</p>
                 <h3>Learn a lesson</h3>
@@ -212,23 +238,7 @@ function WelcomePage() {
               </div>
             </article>
             <article className="overview-card" id="for-parents">
-              <div className="activity-art parent-art" aria-hidden="true">
-                <div className="art-sheet">
-                  <span>
-                    <b>Food</b>
-                    <small>भोजन</small>
-                  </span>
-                  <span>
-                    <b>Mouth</b>
-                    <small>मुँह</small>
-                  </span>
-                  <span>
-                    <b>Stomach</b>
-                    <small>आमाशय</small>
-                  </span>
-                </div>
-                <span className="art-bubble letter-icon">Aa</span>
-              </div>
+              <ActivityIllustration activity="parents" />
               <div className="activity-copy">
                 <p className="section-label">For parents</p>
                 <h3>Practise the same signs</h3>
@@ -243,20 +253,7 @@ function WelcomePage() {
               </div>
             </article>
             <article className="overview-card" id="for-families">
-              <div className="activity-art together-art" aria-hidden="true">
-                <div className="art-piece">
-                  <svg viewBox="98 103 72 68">
-                    <use href="#stomach" />
-                  </svg>
-                </div>
-                <span className="art-connection"></span>
-                <div className="art-piece art-choice">
-                  <svg viewBox="60 170 110 70">
-                    <use href="#small" />
-                  </svg>
-                </div>
-                <span className="art-bubble match-icon">✓</span>
-              </div>
+              <ActivityIllustration activity="together" />
               <div className="activity-copy">
                 <p className="section-label">For families</p>
                 <h3>Play sign and point</h3>

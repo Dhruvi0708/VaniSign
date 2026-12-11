@@ -136,9 +136,17 @@ function child(parent, name, skin, hair, shirt, shorts, sneaker, waving) {
     line(head, hair, [[sign*.112,.223,.405],[sign*.190,.250,.402],[sign*.269,.232,.372]], .023);
   }
   ball(head, skin, 0, -.061, .478, .091, .069, .063);
-  ball(head, "#753d42", 0, -.192, .407, .103, .063, .024);
-  ball(head, "#fff3d7", 0, -.176, .429, .069, .019, .008);
-  ball(head, "#d9867e", .003, -.217, .429, .046, .018, .008);
+  const smile = new T.Shape();
+  smile.moveTo(-.132, .024);
+  smile.bezierCurveTo(-.061, -.015, .061, -.015, .132, .024);
+  smile.bezierCurveTo(.117, -.079, -.117, -.079, -.132, .024);
+  mesh(head, new T.ShapeGeometry(smile), "#6e3540", 0, -.19, .474);
+  const teeth = new T.Shape();
+  teeth.moveTo(-.096, .01);
+  teeth.quadraticCurveTo(0, -.030, .096, .01);
+  teeth.quadraticCurveTo(0, -.052, -.096, .01);
+  mesh(head, new T.ShapeGeometry(teeth), "#fff1de", 0, -.19, .476);
+  ball(head, "#d77e7e", 0, -.229, .476, .052, .013, .005);
 
   if (waving) {
     for (let i = 0; i < 7; i++) {
