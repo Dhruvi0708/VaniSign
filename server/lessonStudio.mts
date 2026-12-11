@@ -57,16 +57,15 @@ const familySchema: JSONSchemaType<EnglishFamilyContent> = {
     },
   },
 };
-type RetestPrompts = { retests: { question: string; distractors: string[] }[] };
-const retestSchema: JSONSchemaType<RetestPrompts> = {
+type AssessmentChoices = { retests: { distractors: string[] }[] };
+const retestSchema: JSONSchemaType<AssessmentChoices> = {
   type: "object", additionalProperties: false, required: ["retests"],
   properties: {
     retests: {
       type: "array", minItems: 2, maxItems: 2,
       items: {
-        type: "object", additionalProperties: false, required: ["question", "distractors"],
+        type: "object", additionalProperties: false, required: ["distractors"],
         properties: {
-          question: shortText,
           distractors: { type: "array", minItems: 2, maxItems: 2, items: shortText },
         },
       },
@@ -266,19 +265,18 @@ export async function draftFromChapter(chapter: PreparedChapter, signal: AbortSi
     const phrase = new RegExp(`(?<![\\p{L}\\p{M}])${term}(?![\\p{L}\\p{M}])`, "iu");
     return { term, source, meaning: meaning.replace(phrase, "this term"), evidence, cloze: evidence.replace(phrase, "_____") };
   });
-  let retestPrompts: RetestPrompts | undefined;
+  let assessmentChoices: AssessmentChoices | undefined;
   try {
-    retestPrompts = await generate("retest prompts", retestSchema, retestValidator,
-      `Write a short retest question for each target below, in the same order. Its correct answer is the word shown, but do not reveal the word in the question. Use only the evidence shown near that target. Provide two distinct incorrect choices.\n${targets.map((item, index) => `${index + 1}. Answer: ${item.term}. Evidence: ${item.evidence}`).join("\n")}`,
-      ({ retests }) => retests.every(({ question, distractors }, index) =>
-        !containsPhrase(question, targets[index].term)
-        && new Set([targets[index].term, ...distractors].map(normalize)).size === 3));
+    assessmentChoices = await generate("assessment choices", retestSchema, retestValidator,
+      `For each target in order, write two short, distinct wrong choices for a vocabulary question. Do not use the correct answer as a distractor.\n${targets.map((item, index) => `${index + 1}. Correct answer: ${item.term}. Evidence: ${item.evidence}`).join("\n")}`,
+      ({ retests }) => retests.every(({ distractors }, index) =>
+        new Set([targets[index].term, ...distractors].map(normalize)).size === 3));
   } catch (error) {
     if (!(error instanceof LessonError) || error.status !== 422) throw error;
   }
   const assessments: AssessmentContent["assessments"] = targets.map((target, index) => {
-    const prompt = retestPrompts?.retests[index];
-    const distractors = prompt?.distractors ?? vocabularyDraft.filter(({ term }) => term !== target.term).map(({ term }) => term);
+    const distractors = assessmentChoices?.retests[index].distractors
+      ?? vocabularyDraft.filter(({ term }) => term !== target.term).map(({ term }) => term);
     return {
       source: target.source,
       quiz: {
@@ -287,7 +285,7 @@ export async function draftFromChapter(chapter: PreparedChapter, signal: AbortSi
         explanation: target.evidence,
       },
       retest: {
-        question: prompt?.question ?? `Which textbook term matches this meaning? ${target.meaning}`,
+        question: `Which textbook term matches this meaning? ${target.meaning}`,
         choices: [target.term, distractors[1], distractors[0]], correctChoice: 0,
         explanation: target.evidence,
       },
