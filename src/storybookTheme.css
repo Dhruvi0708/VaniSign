@@ -117,17 +117,6 @@
 
 .story-hero-art { min-width: 0; }
 .story-flight { position: relative; margin: 0; isolation: isolate; }
-.story-flight--cover {
-  overflow: hidden;
-  border: 1px solid #fffdf8;
-  border-radius: clamp(22px,4vw,54px);
-  background:
-    radial-gradient(ellipse at 49% 52%,#ffedd7a8,transparent 57%),
-    radial-gradient(ellipse at 85% 88%,#e9daf694,transparent 49%),
-    linear-gradient(145deg,#fffdf7,#fdf7fa);
-  box-shadow: inset 0 0 0 1px #ddcae054,0 21px 56px #69517e1a;
-}
-.story-flight--cover .story-flight-orbit { opacity: .45; }
 .story-flight-orbit {
   position: absolute;
   z-index: -1;
