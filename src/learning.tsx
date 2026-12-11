@@ -519,8 +519,18 @@ function ChildDashboard() {
         quiz.
       </p>
       <p id="child-progress" className="learner-context" role="status"></p>
+      <p id="continue-lesson-detail" hidden></p>
       <div className="actions">
-        <a className="button primary" href="#chapters">
+        <button
+          id="continue-lesson"
+          className="button primary"
+          type="button"
+          aria-describedby="continue-lesson-detail"
+          hidden
+        >
+          Continue Learning <span aria-hidden="true">→</span>
+        </button>
+        <a id="child-choose-lesson" className="button primary" href="#chapters">
           Choose a lesson
         </a>
         <a className="button outline" href="#together">
@@ -577,7 +587,11 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
           {!role && <a href="#dashboard">Progress</a>}
           {role !== "child" && <a href="#setup">Family setup</a>}
         </nav>
-        <button className="button outline" onClick={onLogout}>
+        <button
+          id="learning-sign-out"
+          className="button outline"
+          onClick={onLogout}
+        >
           {cloud ? "Sign out" : "Sign in"}
         </button>
       </header>

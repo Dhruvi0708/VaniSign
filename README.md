@@ -28,6 +28,8 @@ Lesson selection happens afterward. Choose **Science → Human digestive system*
 4. Answer picture questions. A wrong answer opens a different explanation and a new question on the same concept.
 5. Continue to the shared game or view learning progress after the quiz.
 
+The Child dashboard shows **Continue Learning** when a lesson is in progress. It resumes the saved video position, diagram step, or quiz question after sign-in, including on another device.
+
 ### Parent practice and progress
 
 - Seven lesson-linked words give parents a manageable set to look up and practise. An everyday signs pack covers words such as *eat*, *sleep*, and *help*.

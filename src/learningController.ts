@@ -12,6 +12,7 @@ import {
   emptyLearningState,
   type FamilyRole,
   type LearningState,
+  type LessonCheckpoint,
 } from "./learningState";
 
 interface LearningElements {
@@ -120,6 +121,52 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   const familyForm = byId("family-form");
   let afterSetup = role === "parent" ? "dashboard" : "chapters";
   let focusedConcept: number | null = null;
+  const resumeButton = byId("continue-lesson");
+  const resumeDetail = byId("continue-lesson-detail");
+  function renderResume() {
+    const checkpoint = state.checkpoint;
+    const hasLesson =
+      role === "child" && !!checkpoint && checkpoint.stage !== "done";
+    resumeButton.hidden = !hasLesson;
+    resumeDetail.hidden = !hasLesson;
+    byId("child-choose-lesson").className = hasLesson
+      ? "button outline"
+      : "button primary";
+    if (!hasLesson || !checkpoint) return;
+    const stage =
+      checkpoint.stage === "watch"
+        ? "Watch the video"
+        : checkpoint.stage === "learn"
+          ? `Explore · ${concepts[checkpoint.position].title}`
+          : checkpoint.retry
+            ? "Picture quiz · Try again"
+            : "Picture quiz";
+    resumeDetail.textContent = `Human digestive system · ${stage}`;
+  }
+  function rememberLesson(
+    stage: LessonCheckpoint["stage"],
+    position: number,
+    retry = false,
+  ) {
+    if (role !== "child") return;
+    const saved = state.checkpoint;
+    if (
+      saved?.stage === stage &&
+      saved.position === position &&
+      saved.focus === focusedConcept &&
+      saved.retry === retry
+    )
+      return;
+    state.checkpoint = {
+      stage,
+      position,
+      focus: focusedConcept,
+      retry,
+      updatedAt: Math.max(Date.now(), (saved?.updatedAt ?? 0) + 1),
+    };
+    save();
+    renderResume();
+  }
   const hasFamily = () =>
     ["learner", "parent", "grade", "learnerLevel", "parentLevel"].every(
       (field) => state.family[field]?.trim(),
@@ -219,6 +266,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
       save();
       renderProgress();
     }
+    if (!byId("learn").hidden) rememberLesson("learn", index);
   }
   function stopFood() {
     clearInterval(animationTimer);
@@ -317,6 +365,11 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     for (const option of quizOptions.children)
       option.setAttribute("aria-disabled", "true");
     state.concepts[concept.id] = correct ? "understood" : "needs practice";
+    rememberLesson(
+      "quiz",
+      correct && !finalQuestion() ? question + 1 : question,
+      !correct,
+    );
     save();
     renderProgress();
     if (correct) {
@@ -333,11 +386,13 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   on(byId("retest"), "click", () => {
     retry = true;
     showQuestion();
+    rememberLesson("quiz", question, retry);
     byId("quiz-prompt").focus();
   });
   on(quizNext, "click", () => {
     const completed = finalQuestion() && quizNext.textContent === "Finish quiz";
     if (completed) {
+      rememberLesson("done", question);
       quizOptions.replaceChildren();
       byId("quiz-prompt").textContent = "You finished the picture quiz!";
       quizResult.textContent =
@@ -348,6 +403,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
       question = focusedConcept ?? (question + 1) % concepts.length;
       retry = false;
       showQuestion();
+      rememberLesson("quiz", question);
     }
     byId("quiz-prompt").focus();
   });
@@ -593,6 +649,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   renderPractice();
   renderProgress();
   showRound();
+  renderResume();
   const screens = [
     ...document.querySelectorAll<HTMLElement>(".workspaces > section"),
   ];
@@ -601,7 +658,29 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   ];
   const lessonScreens = ["chapters", "watch", "learn", "quiz"];
   const player = byId("digestion-player");
+  const watchScreen = byId("watch");
   const videoStatus = byId("video-status");
+  let videoResumeAt = 0;
+  function captureVideo(force = false) {
+    if (!watchScreen.isConnected || watchScreen.hidden || player.readyState < 1)
+      return;
+    const position = Math.floor(player.currentTime);
+    if (force || Math.abs(position - (state.checkpoint?.position ?? 0)) >= 10) {
+      rememberLesson("watch", position);
+    }
+  }
+  on(player, "loadedmetadata", () => {
+    if (videoResumeAt > 0)
+      player.currentTime = Math.min(videoResumeAt, player.duration);
+    videoResumeAt = 0;
+  });
+  on(player, "timeupdate", () => captureVideo());
+  on(player, "pause", () => captureVideo(true));
+  on(player, "seeked", () => captureVideo(true));
+  on(byId("learning-sign-out"), "click", () => captureVideo(true));
+  window.addEventListener("pagehide", () => captureVideo(true), {
+    signal: listeners.signal,
+  });
   on(player, "error", () => {
     if (player.hasAttribute("src")) videoStatus.hidden = false;
   });
@@ -644,16 +723,16 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   on(conceptSelect, "change", () => {
     startLesson.disabled = !conceptSelect.value;
   });
-  on(picker, "submit", (event) => {
-    event.preventDefault();
-    const index = concepts.findIndex(
-      (concept) => concept.id === conceptSelect.value,
-    );
-    focusedConcept = index === -1 ? null : index;
-    question = focusedConcept ?? 0;
-    retry = false;
+  function prepareLesson(focus: number | null, checkpoint?: LessonCheckpoint) {
+    focusedConcept = focus;
+    question =
+      checkpoint?.stage === "quiz" ? checkpoint.position : (focus ?? 0);
+    retry = checkpoint?.stage === "quiz" && checkpoint.retry;
+    videoResumeAt = checkpoint?.stage === "watch" ? checkpoint.position : 0;
     showQuestion();
-    visitStep(question);
+    visitStep(
+      checkpoint?.stage === "learn" ? checkpoint.position : (focus ?? 0),
+    );
     const topic =
       focusedConcept === null
         ? null
@@ -667,7 +746,21 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     byId("quiz-instructions").textContent = topic
       ? `Choose the picture that answers the question about the ${topic}.`
       : "Choose the picture that answers each question.";
+  }
+  on(picker, "submit", (event) => {
+    event.preventDefault();
+    const index = concepts.findIndex(
+      (concept) => concept.id === conceptSelect.value,
+    );
+    prepareLesson(index === -1 ? null : index);
+    rememberLesson("watch", 0);
     location.hash = "watch";
+  });
+  on(resumeButton, "click", () => {
+    const checkpoint = state.checkpoint;
+    if (!checkpoint || checkpoint.stage === "done") return;
+    prepareLesson(checkpoint.focus, checkpoint);
+    location.hash = checkpoint.stage;
   });
   on(document.querySelector<HTMLElement>(".skip")!, "click", (event) => {
     event.preventDefault();
@@ -698,6 +791,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
       return;
     }
     const screen = destination;
+    if (screen.id !== "watch") captureVideo(true);
     for (const section of screens) section.hidden = section !== screen;
     for (const link of screenLinks) {
       if (link.hash === "#" + screen.id)
@@ -709,6 +803,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     if (screen.id === "watch") {
       if (!player.hasAttribute("src")) {
         videoStatus.hidden = true;
+        rememberLesson("watch", videoResumeAt);
         player.src = player.dataset.src!;
       }
     } else if (player.hasAttribute("src")) {
@@ -722,6 +817,8 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
         `${learner} · Class ${grade} · ISL: ${learnerLevel}`;
     }
     if (screen.id === "learn") showStep(step);
+    if (screen.id === "quiz" && !answerLocked)
+      rememberLesson("quiz", question, retry);
     const heading = byId(screen.getAttribute("aria-labelledby")!);
     document.title = heading.textContent + " · VaniSign";
     if (screen.id !== "learn") {
@@ -737,6 +834,13 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
   window.addEventListener("hashchange", () => showScreen(true), {
     signal: listeners.signal,
   });
+  if (
+    role === "child" &&
+    state.checkpoint?.stage === location.hash.slice(1) &&
+    state.checkpoint.stage !== "done"
+  ) {
+    prepareLesson(state.checkpoint.focus, state.checkpoint);
+  }
   showScreen();
   return () => {
     listeners.abort();

@@ -1,5 +1,10 @@
 import { createClient } from "@insforge/sdk";
-import type { ConceptStatus, FamilyRole, LearningState } from "./learningState";
+import type {
+  ConceptStatus,
+  FamilyRole,
+  LearningState,
+  LessonCheckpoint,
+} from "./learningState";
 
 const baseUrl = import.meta.env.VITE_INSFORGE_URL;
 const anonKey = import.meta.env.VITE_INSFORGE_ANON_KEY;
@@ -12,6 +17,7 @@ export interface FamilyAccount {
   concepts: LearningState["concepts"];
   signs: Record<string, boolean>;
   sessions: number;
+  checkpoint?: LessonCheckpoint | null;
 }
 
 interface ProgressWrite {
@@ -20,6 +26,7 @@ interface ProgressWrite {
   p_concepts: Record<string, ConceptStatus>;
   p_signs: Record<string, boolean>;
   p_activity?: string;
+  p_checkpoint?: LessonCheckpoint;
 }
 
 async function rpc<T>(
@@ -60,10 +67,17 @@ export function createFamilySync(
     concepts: { ...account.concepts },
     practised: [],
     sessions: account.sessions,
+    checkpoint: account.checkpoint ?? null,
   };
   const checklist = { ...account.signs };
   for (const write of pending) {
     if (write.p_profile) initial.family = write.p_profile;
+    if (
+      write.p_checkpoint &&
+      write.p_checkpoint.updatedAt > (initial.checkpoint?.updatedAt ?? 0)
+    ) {
+      initial.checkpoint = write.p_checkpoint;
+    }
     Object.assign(initial.concepts, write.p_concepts);
     Object.assign(checklist, write.p_signs);
   }
@@ -86,7 +100,10 @@ export function createFamilySync(
       report("Saving to your family account…");
       const { id, ...args } = pending[0];
       try {
-        await rpc<void>("vanisign_save", args);
+        await rpc<void>(
+          args.p_checkpoint ? "vanisign_sync_lesson" : "vanisign_save",
+          args,
+        );
         pending = pending.filter((write) => write.id !== id);
         persistQueue();
       } catch {
@@ -132,10 +149,17 @@ export function createFamilySync(
     }
     if (state.sessions > previous.sessions)
       write.p_activity = crypto.randomUUID();
+    if (
+      state.checkpoint &&
+      state.checkpoint.updatedAt !== previous.checkpoint?.updatedAt
+    ) {
+      write.p_checkpoint = state.checkpoint;
+    }
     previous = structuredClone(state);
     if (
       write.p_profile ||
       write.p_activity ||
+      write.p_checkpoint ||
       Object.keys(write.p_concepts).length ||
       Object.keys(write.p_signs).length
     ) {
