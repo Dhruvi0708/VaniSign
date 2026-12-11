@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { mountLearning } from "./learningController";
-import { LocalLessonDraft } from "./LocalLessonDraft";
+import { LessonStudio } from "./LocalLessonDraft";
 import {
   AccountGate,
   rememberDashboard,
@@ -147,7 +147,7 @@ function ChapterPicker() {
       <p className="form-hint">
         The demo includes one Science chapter with five concepts.
       </p>
-      <LocalLessonDraft />
+      <a className="button outline" href="#lesson-studio">Open AI Lesson Studio</a>
     </section>
   );
 }
@@ -572,6 +572,7 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
           {role === "child" && <a href="#child-home">My dashboard</a>}
           {role === "parent" && <a href="#dashboard">Parent dashboard</a>}
           <a href="#chapters">Lessons</a>
+          {role !== "child" && <a href="#lesson-studio">AI Lesson Studio</a>}
           {role !== "child" && <a href="#parents">Parent practice</a>}
           <a href="#together">Together</a>
           {!role && <a href="#dashboard">Progress</a>}
@@ -609,6 +610,7 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
           <ChildDashboard />
           <FamilySetup isCloud={!!cloud} />
           <ChapterPicker />
+          <LessonStudio />
           <WatchLesson />
           <ExploreLesson />
           <PictureQuiz />

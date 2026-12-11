@@ -60,7 +60,7 @@ For cloud accounts, copy `.env.example` to `.env.local` and provide your InsForg
 
 To try the full flow, open the welcome page and select **Start learning**. Sign in as **Parent** to complete family setup for a new account, or choose **Child** to open the learner dashboard. From Lessons, choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
 
-### Draft lessons with local Ollama
+### VaniSign AI Lesson Studio
 
 Install and open [Ollama](https://ollama.com/download), then download the model once. Start Ollama with `ollama serve` if the app is not already running.
 
@@ -69,9 +69,9 @@ ollama pull qwen2.5:1.5b-instruct
 npm run dev
 ```
 
-Open VaniSign on localhost. From the Child dashboard, choose **Lessons → Draft a lesson from a chapter**. Use **Check connection** to verify the model is available. Paste an excerpt of 80–6,500 characters or choose a text-based PDF up to 12 MB. The PDF reader extracts up to 24 pages and indicates when it uses only an excerpt. Scanned PDFs need text copied from another source.
+Open VaniSign on localhost and choose **AI Lesson Studio** in the learning navigation, or **Open AI Lesson Studio** in the lesson picker. Use **Check connection** to verify the model is available. Paste an excerpt of 80–6,500 characters or choose a text-based PDF up to 12 MB. The PDF reader extracts up to 24 pages and indicates when it uses only an excerpt. Scanned PDFs need text copied from another source.
 
-Qwen returns an English lesson draft with concepts and multiple-choice questions. VaniSign validates the JSON before showing it. Review drafts before using them with learners. Drafts stay in the page for the current visit.
+Qwen drafts simplified concepts, vocabulary, Hindi and English parent notes, paired quizzes and retests, and Together Mode activities. References show the PDF page or pasted-text paragraph and its source wording. The Studio checks that reference IDs resolve to real excerpts and builds quiz answers from words found in those excerpts. If Qwen returns unusable Hindi, the Studio supplies a Hindi reading prompt and flags it for editing. Educators can edit each field, change references, and download the current draft as JSON. All drafts are marked **Unreviewed**. Check facts, translations, and answer keys against the source before sharing. Drafts stay in the page for the current visit unless downloaded.
 
 The browser reads PDFs on the device, and the local Vite server sends only the excerpt to Ollama at `127.0.0.1:11434`. Inference requires no API key or paid API. `npm run preview` also supports the local service after building. The hosted Vercel site shows local setup instructions for drafting.
 

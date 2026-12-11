@@ -1,17 +1,18 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { localDraftRoute, localModel, maxChapterLength, minChapterLength, type LessonDraft, type ModelStatus } from "./lessonDraft";
+import { LessonDraftEditor } from "./LessonDraftEditor";
+import { localDraftRoute, localModel, maxChapterLength, minChapterLength, type ChapterInput, type LessonDraft, type ModelStatus } from "./lessonDraft";
 
 const localSite = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const maxPdfBytes = 12 * 1024 * 1024;
 
-async function requestLocal<T>(path: string, signal: AbortSignal, text?: string): Promise<T> {
+async function requestLocal<T>(path: string, signal: AbortSignal, chapter?: ChapterInput): Promise<T> {
   const response = await fetch(localDraftRoute + path, {
     signal,
     redirect: "error",
-    ...(text === undefined ? {} : {
+    ...(chapter === undefined ? {} : {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(chapter),
     }),
   });
   if (!response.headers.get("content-type")?.includes("application/json")) {
@@ -22,46 +23,17 @@ async function requestLocal<T>(path: string, signal: AbortSignal, text?: string)
   return result;
 }
 
-function DraftResult({ draft }: { draft: LessonDraft }) {
-  return (
-    <section className="local-draft-result" aria-label="Generated lesson draft">
-      <p className="section-label">Draft for review</p>
-      <h3>{draft.title}</h3>
-      <p>{draft.summary}</p>
-      <h4>Key concepts</h4>
-      <ul>{draft.concepts.map((concept, index) => (
-        <li key={index}><strong>{concept.title}</strong> — {concept.explanation}</li>
-      ))}</ul>
-      <h4>Practice questions</h4>
-      <ol>{draft.questions.map((item, index) => (
-        <li key={index}>
-          <strong>{item.question}</strong>
-          <ul>{item.choices.map((choice, i) => <li key={i}>{choice}</li>)}</ul>
-          <details>
-            <summary>Show answer</summary>
-            <p><strong>{item.choices[item.correctChoice]}</strong> — {item.explanation}</p>
-          </details>
-        </li>
-      ))}</ol>
-      <details>
-        <summary>View generated JSON</summary>
-        <pre>{JSON.stringify(draft, null, 2)}</pre>
-      </details>
-    </section>
-  );
-}
-
-export function LocalLessonDraft() {
+export function LessonStudio() {
   const textId = useId();
   const job = useRef<AbortController | null>(null);
-  const checked = useRef(false);
   const [status, setStatus] = useState<ModelStatus>();
   const [busy, setBusy] = useState<"check" | "read" | "generate">();
   const [text, setText] = useState("");
+  const [pdf, setPdf] = useState<Extract<ChapterInput, { kind: "pdf" }>>();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<LessonDraft>();
-  const length = text.trim().length;
+  const length = pdf ? pdf.pages.reduce((total, page) => total + page.text.length, 0) : text.trim().length;
   useEffect(() => () => job.current?.abort(), []);
 
   async function run(phase: NonNullable<typeof busy>, work: (signal: AbortSignal) => Promise<void>) {
@@ -85,7 +57,6 @@ export function LocalLessonDraft() {
   }
 
   function check() {
-    checked.current = true;
     setStatus(undefined);
     void run("check", async (signal) => {
       const model = await requestLocal<ModelStatus>("/status", signal);
@@ -103,32 +74,32 @@ export function LocalLessonDraft() {
       const { extractChapter } = await import("./chapterPdf");
       const result = await extractChapter(file, signal);
       if (signal.aborted) return;
-      setText(result.text);
-      setDraft(undefined);
-      setNote(result.excerpt ? "Loaded an excerpt from the PDF. Review or replace the text below." : "PDF text loaded. Review or edit it before generating.");
+      setPdf({ kind: "pdf", name: file.name, pages: result.pages });
+      setNote(result.excerpt ? "Loaded an excerpt from the PDF. References use the PDF page numbers." : "PDF loaded. References use the PDF page numbers.");
     });
   }
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status?.state !== "ready" || length < minChapterLength || length > maxChapterLength) return;
-    setDraft(undefined);
     void run("generate", async (signal) => {
-      const result = await requestLocal<LessonDraft>("", signal, text.trim());
-      if (!signal.aborted) setDraft(result);
+      const result = await requestLocal<LessonDraft>("", signal, pdf ?? { kind: "text", text: text.trim() });
+      if (!signal.aborted) {
+        setDraft(result);
+        setNote("Lesson draft ready for review.");
+      }
     });
   }
 
   return (
-    <details className="local-draft" onToggle={(event) => {
-      if (event.currentTarget.open && localSite && !checked.current) check();
-    }}>
-      <summary>Draft a lesson from a chapter</summary>
+    <section id="lesson-studio" className="workspace lesson-studio" aria-labelledby="studio-title" hidden>
+      <p className="section-label">For educators</p>
+      <h2 id="studio-title">VaniSign AI Lesson Studio</h2>
       {!localSite ? (
         <p>For private AI drafting, run VaniSign locally with <code>npm run dev</code> and open it on localhost.</p>
       ) : (
         <>
-          <p>Use a chapter PDF or paste an excerpt. Ollama processes the text on this device. Review drafts for accuracy before sharing them with learners.</p>
+          <p>Turn a textbook chapter into editable explanations, vocabulary, bilingual parent notes, questions, and family activities. Ollama processes the text on this device.</p>
           <div className="local-draft-connection">
             <p role="status">{busy === "check" ? "Checking Ollama…" : status?.state === "ready"
               ? `Ollama is connected · ${localModel}`
@@ -144,18 +115,33 @@ export function LocalLessonDraft() {
                 event.currentTarget.value = "";
               }} />
             </label>
-            <label htmlFor={textId}>Chapter text</label>
-            <textarea id={textId} value={text} rows={6} maxLength={maxChapterLength} disabled={!!busy}
-              aria-describedby={`${textId}-length`}
-              onChange={(event) => {
-                setText(event.target.value);
-                setNote("");
-                setDraft(undefined);
-              }} />
+            {pdf ? (
+              <div className="studio-card">
+                <strong>{pdf.name}</strong>
+                <details>
+                  <summary>Read the extracted PDF text</summary>
+                  {pdf.pages.map((page) => <div key={page.number}><strong>PDF page {page.number}</strong><p>{page.text}</p></div>)}
+                </details>
+                <button className="button outline" type="button" disabled={!!busy} onClick={() => {
+                  setText(pdf.pages.map((page) => page.text).join("\n\n").slice(0, maxChapterLength));
+                  setPdf(undefined);
+                  setNote("Editing as pasted text. New references will use paragraph numbers.");
+                }}>Edit as pasted text</button>
+              </div>
+            ) : (
+              <>
+                <label htmlFor={textId}>Or paste chapter text</label>
+                <textarea id={textId} value={text} rows={6} maxLength={maxChapterLength} disabled={!!busy}
+                  aria-describedby={`${textId}-length`} onChange={(event) => {
+                    setText(event.target.value);
+                    setNote("");
+                  }} />
+              </>
+            )}
             <small id={`${textId}-length`}>{length} characters · use {minChapterLength} to {maxChapterLength} characters</small>
             <div className="local-draft-actions">
               <button className="button primary" type="submit" disabled={!!busy || status?.state !== "ready" || length < minChapterLength}>
-                Generate lesson draft
+                {draft ? "Generate replacement draft" : "Generate lesson draft"}
               </button>
               {busy && <button className="button outline" type="button" onClick={() => {
                 job.current?.abort();
@@ -166,11 +152,11 @@ export function LocalLessonDraft() {
             </div>
           </form>
           <p role="status">{busy === "read" ? "Reading PDF on this device…" : busy === "generate"
-            ? "Qwen is generating your draft. The first run may take longer." : draft ? "Lesson draft ready for review." : note}</p>
+            ? "Qwen is drafting concepts, bilingual notes, activities, and questions. This can take a few minutes." : note}</p>
           {error && <p className="local-draft-error" role="alert">{error}</p>}
-          {draft && <DraftResult draft={draft} />}
+          {draft && <fieldset className="studio-editor" disabled={busy === "generate"}><LessonDraftEditor draft={draft} onChange={setDraft} /></fieldset>}
         </>
       )}
-    </details>
+    </section>
   );
 }

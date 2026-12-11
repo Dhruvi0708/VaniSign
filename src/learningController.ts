@@ -776,7 +776,7 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     const destination =
       screens.find((section) => section.id === requested) ??
       byId(defaultScreen);
-    if (!hasFamily() && !["setup", "about"].includes(destination.id)) {
+    if (!hasFamily() && !["setup", "about", "lesson-studio"].includes(destination.id)) {
       afterSetup = ["watch", "learn", "quiz"].includes(destination.id)
         ? "chapters"
         : destination.id;
