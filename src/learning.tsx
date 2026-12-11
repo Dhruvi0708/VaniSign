@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { mountLearning } from "./learningController";
+import { LocalLessonDraft } from "./LocalLessonDraft";
 import {
   AccountGate,
   rememberDashboard,
@@ -146,18 +147,7 @@ function ChapterPicker() {
       <p className="form-hint">
         The demo includes one Science chapter with five concepts.
       </p>
-      <details>
-        <summary>Use a chapter PDF</summary>
-        <p>
-          The built-in digestion chapter works offline. A custom chapter needs a
-          connected lesson-generation service.
-        </p>
-        <label className="file-label">
-          Choose a chapter PDF
-          <input id="chapter-file" type="file" accept="application/pdf,.pdf" />
-        </label>
-        <p id="chapter-status" role="status"></p>
-      </details>
+      <LocalLessonDraft />
     </section>
   );
 }

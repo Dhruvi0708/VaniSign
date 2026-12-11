@@ -220,13 +220,6 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
     location.hash = afterSetup;
     afterSetup = "chapters";
   });
-  on(byId("chapter-file"), "change", (event) => {
-    const file = (event.currentTarget as HTMLInputElement).files?.[0];
-    byId("chapter-status").textContent = file
-      ? file.name +
-        " was selected. Custom chapter generation is unavailable in this demo. Your file stays on your device."
-      : "";
-  });
   on(language, "change", () => {
     state.family.language = language.value;
     formLanguage.value = language.value;
