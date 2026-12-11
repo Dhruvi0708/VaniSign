@@ -1,14 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
-import familyPhoto from "../assets/vanisign-family-learning.png";
+import { IntroExperience, shouldPlayIntro, storybookPoster } from "./IntroExperience";
 import "../styles.css";
 
 function WelcomePage() {
   const rippleRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const replayRef = useRef<HTMLButtonElement>(null);
+  const isReplay = useRef(false);
+  const [showIntro, setShowIntro] = useState(shouldPlayIntro);
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    requestAnimationFrame(() => {
+      (isReplay.current ? replayRef.current : titleRef.current)?.focus({ preventScroll: true });
+      isReplay.current = false;
+    });
+  }, []);
 
   useEffect(() => {
+    if (showIntro) return;
     const ripple = rippleRef.current;
     const hero = heroRef.current;
     if (!ripple || !hero) return;
@@ -68,7 +80,7 @@ function WelcomePage() {
       listeners.abort();
       hideRipple();
     };
-  }, []);
+  }, [showIntro]);
 
   return (
     <>
@@ -99,7 +111,7 @@ function WelcomePage() {
       <main id="main">
         <section className="hero wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <h1 id="hero-title">
+            <h1 id="hero-title" ref={titleRef} tabIndex={-1}>
               One lesson.
               <br />
               <em>Two learners.</em>
@@ -122,15 +134,29 @@ function WelcomePage() {
             <p className="welcome-note">
               Sign in to choose a dashboard and start the first Science lesson.
             </p>
+            <button
+              className="storybook-replay"
+              ref={replayRef}
+              type="button"
+              onClick={() => {
+                isReplay.current = true;
+                setShowIntro(true);
+              }}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 9a7 7 0 1 1 2 6.2M3 4.5V9h4.5" />
+              </svg>
+              Replay Intro
+            </button>
           </div>
           <div ref={heroRef} className="hero-visual">
             <div className="photo-ripples" aria-hidden="true"></div>
-            <figure className="hero-photo">
+            <figure className="hero-photo storybook-hero">
               <img
-                src={familyPhoto}
-                alt="A mother and daughter looking at a tablet together at home"
-                width="1536"
-                height="1024"
+                src={storybookPoster}
+                alt="Two children rise from a lavender storybook with miniature trees, stars, and books"
+                width="1000"
+                height="660"
                 fetchPriority="high"
               />
             </figure>
@@ -353,6 +379,7 @@ function WelcomePage() {
         <p>Learning together in Indian Sign Language</p>
       </footer>
       <div ref={rippleRef} className="pointer-ripple" aria-hidden="true" />
+      {showIntro && <IntroExperience onComplete={finishIntro} />}
     </>
   );
 }

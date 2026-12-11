@@ -4,7 +4,7 @@
 
 VaniSign helps Deaf and hard-of-hearing children and their hearing parents learn the same school concepts through Indian Sign Language (ISL). Children watch, explore, and answer picture questions. Parents learn the signs and ideas from the same lesson so they can continue the conversation at home.
 
-![Original VaniSign front-page design concept](vanisign-front-page.png)
+![VaniSign storybook with two children, miniature trees and books](assets/storybook-world.webp)
 
 ## The idea
 
@@ -13,6 +13,10 @@ A child can learn a concept in class and still have trouble discussing it at hom
 The demo uses the **human digestive system** to show how this can work. A learner might explore the small intestine and answer a picture question about where nutrients enter the blood. Their parent can read the same concept in Hindi or English, look up the related signs, and use the sign-and-point game to revisit the diagram with their child.
 
 ## What the demo includes
+
+### Storybook entrance
+
+The first visit in each browser session opens a six-second storybook scene. Two children emerge from an illustrated learning world, then the VaniSign letters form above the book. **Skip Intro** opens the welcome page immediately, and **Replay Intro** is available there. Section links and reduced-motion preferences open the welcome page directly. When WebGL 2 is unavailable, an illustrated version plays through the same reveal. The entrance works without audio.
 
 ### Family setup and lesson selection
 
@@ -62,6 +66,7 @@ To try the full flow, open the welcome page and select **Start learning**. Sign 
 | --- | --- |
 | [index.html](index.html) and [learning.html](learning.html) | Vite entry pages for the welcome and learning screens |
 | [src/welcome.tsx](src/welcome.tsx) | React welcome page, illustrated learning flow, and pointer motion |
+| [src/IntroExperience.tsx](src/IntroExperience.tsx) and [src/storybookScene.ts](src/storybookScene.ts) | Intro controls, GSAP timeline, and lazy-loaded Three.js scene |
 | [src/learning.tsx](src/learning.tsx) | React components for family setup, lesson selection, quiz, parent practice, shared game, and progress |
 | [src/lessonContent.ts](src/lessonContent.ts) | Digestion concepts, bilingual notes, and sign references |
 | [src/learningController.ts](src/learningController.ts) | Typed lesson, quiz, game, media, and browser-storage behavior |
@@ -70,6 +75,8 @@ To try the full flow, open the welcome page and select **Start learning**. Sign 
 | [vercel.json](vercel.json) | Production build and output settings for Vercel |
 
 The frontend uses React, TypeScript, and Vite with shared CSS. InsForge handles authentication, while PostgreSQL stores the family profile, concept progress, sign practice, and completed games for linked accounts. The dashboard reads the latest saved progress when a family member opens the app. The device-only demo stores progress in the browser. The lesson content and quiz feedback are built in.
+
+Run `npm run build:storybook` to regenerate the Meshopt-compressed GLB from the original character and prop geometry. The materials use solid colours, and the welcome illustration is a compressed WebP rendered from the same models.
 
 ## ISL content and accessibility
 
