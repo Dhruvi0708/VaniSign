@@ -6,6 +6,7 @@ import {
   type FamilyAccount,
 } from "./familyBackend";
 import type { FamilyRole } from "./learningState";
+import { StorybookBrand, StorybookWorld } from "./StorybookWorld";
 
 export interface AccountSession {
   userId: string;
@@ -213,24 +214,22 @@ export function AccountGate({
   }
 
   return (
-    <>
-      <header className="site-header wrap">
-        <a href="index.html" className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            ♡
-          </span>
-          Vani<span>Sign</span>
-        </a>
-        <a className="home-link" href="index.html">
+    <div className="storybook-account">
+      <header className="site-header wrap story-header">
+        <StorybookBrand href="index.html" />
+        <a className="story-nav-signin" href="index.html">
           ← Back to welcome
         </a>
       </header>
       <main className="wrap account-layout">
+        <div className="account-story-art">
+          <StorybookWorld priority />
+          <p>Learning beyond sound.</p>
+        </div>
         <section
           className="workspace account-panel"
           aria-labelledby="account-title"
         >
-          <p className="section-label">VaniSign accounts</p>
           <h1 id="account-title">
             {unlinkedUser
               ? "Finish family setup"
@@ -426,6 +425,6 @@ export function AccountGate({
           )}
         </section>
       </main>
-    </>
+    </div>
   );
 }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
-import { IntroExperience, shouldPlayIntro, storybookPoster } from "./IntroExperience";
+import { IntroExperience, shouldPlayIntro } from "./IntroExperience";
+import { StorybookBrand, StorybookWorld } from "./StorybookWorld";
+import lessonVideo from "../assets/digestion-lesson.mp4?url";
 import childrenArt from "../assets/storybook-children.webp";
 import parentsArt from "../assets/storybook-parents.webp";
 import togetherArt from "../assets/storybook-together.webp";
@@ -71,6 +73,8 @@ function WelcomePage() {
       ripple.classList.remove("is-moving");
       hero.style.removeProperty("--tilt-x");
       hero.style.removeProperty("--tilt-y");
+      hero.style.removeProperty("--flight-x");
+      hero.style.removeProperty("--flight-y");
     };
 
     window.addEventListener(
@@ -90,9 +94,13 @@ function WelcomePage() {
           if (across >= 0 && across <= 1 && down >= 0 && down <= 1) {
             hero.style.setProperty("--tilt-x", (0.5 - down) * 8 + "deg");
             hero.style.setProperty("--tilt-y", (across - 0.5) * 10 + "deg");
+            hero.style.setProperty("--flight-x", (across - 0.5) * 22 + "px");
+            hero.style.setProperty("--flight-y", (down - 0.5) * 16 + "px");
           } else {
             hero.style.removeProperty("--tilt-x");
             hero.style.removeProperty("--tilt-y");
+            hero.style.removeProperty("--flight-x");
+            hero.style.removeProperty("--flight-y");
           }
           clearTimeout(fadeTimer);
           fadeTimer = window.setTimeout(hideRipple, 420);
@@ -119,52 +127,36 @@ function WelcomePage() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="site-header wrap">
-        <a href="#" className="brand">
-          <span className="brand-mark">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M16 24s-9-5.2-9-10.6a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2C25 18.8 16 24 16 24Z" />
-              <path d="m12 15 3 3 5-5" />
-            </svg>
-          </span>
-          Vani<span>Sign</span>
-        </a>
+      <div className="story-landing-sky" aria-hidden="true" />
+      <header className="site-header wrap story-header" id="top">
+        <StorybookBrand href="#top" />
         <nav aria-label="Main navigation">
-          <a href="#for-children">For children</a>
-          <a href="#for-parents">For parents</a>
-          <a href="#for-families">Together</a>
-          <a href="#isl-info">About ISL</a>
+          <a href="#our-story">Our Story</a>
+          <a href="#activities">Explore</a>
+          <a className="story-nav-signin" href="learning.html#account">Sign in</a>
         </nav>
-        <a className="button dark nav-action" href="learning.html#account">
-          Sign in <span aria-hidden="true">↗</span>
-        </a>
       </header>
       <main id="main">
-        <section className="hero wrap" aria-labelledby="hero-title">
-          <div className="hero-copy">
+        <section className="story-hero wrap" aria-labelledby="hero-title">
+          <div className="story-hero-copy">
+            <p className="story-eyebrow"><span aria-hidden="true">✦</span> A LITTLE WORLD FOR EVERY LEARNER</p>
             <h1 id="hero-title" ref={titleRef} tabIndex={-1}>
-              One lesson.
-              <br />
-              <em>Two learners.</em>
-              <br />
-              <mark>One shared language.</mark>
+              <span>Little hands.</span>{" "}
+              <em>Big dreams.</em>
             </h1>
-            <p className="lede">
-              VaniSign helps Deaf and hard-of-hearing children explore school
-              concepts in Indian Sign Language. Parents learn the signs from the
-              same lesson, so they can talk about it together at home.
+            <p className="story-subheading">Learning beyond sound.</p>
+            <p className="story-lede">
+              A magical world where children and families discover, communicate and grow together through Indian Sign Language.
             </p>
-            <div className="actions">
-              <a className="button primary" href="learning.html#account">
-                Start learning <span aria-hidden="true">→</span>
+            <div className="story-hero-actions">
+              <a className="button primary story-primary" href="learning.html#account">
+                Begin your adventure <span aria-hidden="true">→</span>
               </a>
-              <a className="button outline" href="#activities">
-                Explore activities <span aria-hidden="true">↓</span>
+              <a className="button outline story-sample-link" href="#sample-lesson">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5.5 3.5-5.5 3.5z" /></svg>
+                Explore a sample lesson
               </a>
             </div>
-            <p className="welcome-note">
-              Sign in to choose a dashboard and start the first Science lesson.
-            </p>
             <button
               className="storybook-replay"
               ref={replayRef}
@@ -180,37 +172,34 @@ function WelcomePage() {
               Replay Intro
             </button>
           </div>
-          <div ref={heroRef} className="hero-visual">
-            <div className="photo-ripples" aria-hidden="true"></div>
-            <figure className="hero-photo storybook-hero">
-              <img
-                src={storybookPoster}
-                alt="Two smiling children on a lavender storybook with miniature trees, stars, and books"
-                width="1000"
-                height="660"
-                fetchPriority="high"
-              />
-            </figure>
-            <div className="hero-float" aria-hidden="true">
-              <svg viewBox="0 0 240 300">
-                <use href="#digestive-art" />
-              </svg>
-            </div>
-            <a className="photo-callout" href="#for-children">
-              <span className="photo-callout-icon" aria-hidden="true">
-                <svg viewBox="45 100 132 150">
-                  <use href="#large" />
-                  <use href="#small" />
-                  <use href="#stomach" />
-                </svg>
-              </span>
-              <span>
-                <small>Featured Science lesson</small>
-                <strong>How our body digests food</strong>
-              </span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          <div ref={heroRef} className="story-hero-art">
+            <StorybookWorld priority />
           </div>
+        </section>
+
+        <section className="story-sample wrap" id="sample-lesson" aria-labelledby="sample-title">
+          <div className="story-sample-copy">
+            <p className="section-label">Sample science lesson</p>
+            <h2 id="sample-title">Where does food go?</h2>
+            <p>Take a first look at the human digestive system in Indian Sign Language.</p>
+            <details>
+              <summary>Read the key points</summary>
+              <p>Digestion starts in the mouth. The food pipe carries food to the stomach, where it mixes with digestive juices. The small intestine absorbs most nutrients. The large intestine absorbs some of the remaining water.</p>
+            </details>
+            <a href="learning.html#account" className="activity-link">Sign in for the full lesson <span aria-hidden="true">↗</span></a>
+          </div>
+          <details className="story-sample-media" onToggle={({ currentTarget }) => {
+            if (!currentTarget.open) currentTarget.querySelector("video")?.pause();
+          }}>
+            <summary>
+              <svg className="story-sample-diagram" viewBox="0 0 240 300" aria-hidden="true"><use href="#digestive-art" /></svg>
+              <span>Watch the ISL video</span>
+            </summary>
+            <video controls playsInline preload="none" src={lessonVideo} aria-label="Human digestive system lesson in Indian Sign Language">
+              Your browser cannot play this video. Read the key points for a summary.
+            </video>
+            <p className="video-credit">Indian Sign Language lesson · ISLRTC</p>
+          </details>
         </section>
 
         <section
@@ -269,6 +258,10 @@ function WelcomePage() {
           </div>
         </section>
 
+        <section className="story-about wrap" id="our-story" aria-labelledby="story-title">
+          <h2 id="story-title">Our Story</h2>
+          <p>VaniSign helps Deaf and hard-of-hearing children explore school concepts in Indian Sign Language. Families can practise the signs from the same lesson and keep the conversation going at home.</p>
+        </section>
         <section className="welcome-guide wrap" aria-labelledby="guide-title">
           <div className="welcome-heading">
             <h2 id="guide-title">Your first lesson, step by step</h2>
@@ -364,15 +357,7 @@ function WelcomePage() {
         </section>
       </main>
       <footer className="wrap">
-        <a href="#" className="brand">
-          <span className="brand-mark">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M16 24s-9-5.2-9-10.6a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2C25 18.8 16 24 16 24Z" />
-              <path d="m12 15 3 3 5-5" />
-            </svg>
-          </span>
-          Vani<span>Sign</span>
-        </a>
+        <StorybookBrand href="#top" />
         <p>Learning together in Indian Sign Language</p>
       </footer>
       <div ref={rippleRef} className="pointer-ripple" aria-hidden="true" />
