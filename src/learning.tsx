@@ -7,11 +7,7 @@ import {
   rememberDashboard,
   type AccountSession,
 } from "./AccountGate";
-import {
-  backend,
-  createFamilySync,
-  type FamilySync,
-} from "./familyBackend";
+import { backend, createFamilySync, type FamilySync } from "./familyBackend";
 import type { FamilyRole } from "./learningState";
 import lessonVideo from "../assets/digestion-lesson.mp4?url";
 import "../styles.css";
@@ -435,7 +431,6 @@ function ProgressDashboard({ isParent }: { isParent: boolean }) {
           </div>
         </div>
       )}
-
     </section>
   );
 }
@@ -635,7 +630,7 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
 
 function LearningApp() {
   const [cloud, setCloud] = useState<CloudSession | null>(null);
-  const [demo, setDemo] = useState(location.hash === "#about");
+  const [demo, setDemo] = useState(false);
   const [syncStatus, setSyncStatus] = useState("");
   const [logoutError, setLogoutError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -678,7 +673,13 @@ function LearningApp() {
   }
 
   if (!cloud && !demo)
-    return <AccountGate onReady={openSession} onDemo={() => setDemo(true)} />;
+    return (
+      <AccountGate
+        chooseDashboard={location.hash === "#account"}
+        onReady={openSession}
+        onDemo={() => setDemo(true)}
+      />
+    );
   return (
     <LearningPage
       cloud={cloud}
@@ -688,4 +689,34 @@ function LearningApp() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<LearningApp />);
+function arrivedThroughWelcome() {
+  const visitKey = "vanisign-welcome-visited";
+  const welcome = new URL("./", location.href);
+  const previous = document.referrer ? new URL(document.referrer) : null;
+  const fromWelcome =
+    previous?.origin === welcome.origin &&
+    [welcome.pathname, `${welcome.pathname}index.html`].includes(
+      previous.pathname,
+    );
+  try {
+    const [navigation] = performance.getEntriesByType(
+      "navigation",
+    ) as PerformanceNavigationTiming[];
+    if (
+      (navigation?.type === "reload" || navigation?.type === "back_forward") &&
+      sessionStorage.getItem(visitKey)
+    )
+      return true;
+    if (fromWelcome) sessionStorage.setItem(visitKey, "true");
+  } catch {
+    // Opening from the welcome page also works when session storage is unavailable.
+  }
+  if (fromWelcome) history.replaceState(history.state, "", "#account");
+  return fromWelcome;
+}
+
+if (arrivedThroughWelcome()) {
+  createRoot(document.getElementById("root")!).render(<LearningApp />);
+} else {
+  location.replace(new URL("./", location.href));
+}

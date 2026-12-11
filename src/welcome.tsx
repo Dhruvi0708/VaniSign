@@ -87,10 +87,10 @@ function WelcomePage() {
           Vani<span>Sign</span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="learning.html#chapters">For children</a>
-          <a href="learning.html#parents">For parents</a>
-          <a href="learning.html#together">Together</a>
-          <a href="learning.html#about">About ISL</a>
+          <a href="#for-children">For children</a>
+          <a href="#for-parents">For parents</a>
+          <a href="#for-families">Together</a>
+          <a href="#isl-info">About ISL</a>
         </nav>
         <a className="button dark nav-action" href="learning.html#account">
           Sign in <span aria-hidden="true">↗</span>
@@ -112,15 +112,15 @@ function WelcomePage() {
               same lesson, so they can talk about it together at home.
             </p>
             <div className="actions">
-              <a className="button primary" href="learning.html#setup">
-                Set up your family <span aria-hidden="true">→</span>
+              <a className="button primary" href="learning.html#account">
+                Start learning <span aria-hidden="true">→</span>
               </a>
               <a className="button outline" href="#activities">
                 Explore activities <span aria-hidden="true">↓</span>
               </a>
             </div>
             <p className="welcome-note">
-              Start with one Science chapter on the human digestive system.
+              Sign in to choose a dashboard and start the first Science lesson.
             </p>
           </div>
           <div ref={heroRef} className="hero-visual">
@@ -139,7 +139,7 @@ function WelcomePage() {
                 <use href="#digestive-art" />
               </svg>
             </div>
-            <a className="photo-callout" href="learning.html#chapters">
+            <a className="photo-callout" href="#for-children">
               <span className="photo-callout-icon" aria-hidden="true">
                 <svg viewBox="45 100 132 150">
                   <use href="#large" />
@@ -163,12 +163,10 @@ function WelcomePage() {
         >
           <div className="welcome-heading">
             <h2 id="overview-title">Choose how to learn</h2>
-            <p>
-              Start with an activity, or sign in to pick up where you left off.
-            </p>
+            <p>Explore the activities below, then sign in to get started.</p>
           </div>
           <div className="paths">
-            <article className="overview-card">
+            <article className="overview-card" id="for-children">
               <div className="activity-art child-art" aria-hidden="true">
                 <svg className="diagram-picture" viewBox="0 0 240 300">
                   <use href="#digestive-art" />
@@ -182,12 +180,12 @@ function WelcomePage() {
                   Watch an ISL video, explore a diagram, and answer a picture
                   quiz. Each mistake gets a new explanation and another try.
                 </p>
-                <a href="learning.html#chapters" className="activity-link">
-                  Choose a lesson <span aria-hidden="true">↗</span>
+                <a href="learning.html#account" className="activity-link">
+                  Sign in to learn <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </article>
-            <article className="overview-card">
+            <article className="overview-card" id="for-parents">
               <div className="activity-art parent-art" aria-hidden="true">
                 <div className="art-sheet">
                   <span>
@@ -213,12 +211,12 @@ function WelcomePage() {
                   with the camera mirror. See which concepts your child needs to
                   revisit.
                 </p>
-                <a href="learning.html#parents" className="activity-link">
-                  Open parent practice <span aria-hidden="true">↗</span>
+                <a href="learning.html#account" className="activity-link">
+                  Sign in to practise <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </article>
-            <article className="overview-card">
+            <article className="overview-card" id="for-families">
               <div className="activity-art together-art" aria-hidden="true">
                 <div className="art-piece">
                   <svg viewBox="98 103 72 68">
@@ -240,8 +238,8 @@ function WelcomePage() {
                   One person signs a word and the other taps the matching body
                   part. Swap roles and see how many you find together.
                 </p>
-                <a href="learning.html#together" className="activity-link">
-                  Open the shared game <span aria-hidden="true">↗</span>
+                <a href="learning.html#account" className="activity-link">
+                  Sign in to play <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </article>
@@ -317,15 +315,18 @@ function WelcomePage() {
               </p>
             </li>
           </ol>
-          <div className="welcome-facts">
+          <div className="welcome-facts" id="isl-info">
             <div>
               <h3>Where signs come from</h3>
               <p>
                 VaniSign links to the official ISLRTC dictionary and labels
                 terms that still need a verified sign.
               </p>
-              <a className="activity-link" href="learning.html#about">
-                About ISL <span aria-hidden="true">↗</span>
+              <a
+                className="activity-link"
+                href="https://islrtc.nic.in/isl-dictionary/"
+              >
+                Open the ISL dictionary <span aria-hidden="true">↗</span>
               </a>
             </div>
             <div>

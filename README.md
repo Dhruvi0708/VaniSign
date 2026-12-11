@@ -52,7 +52,7 @@ Open [VaniSign on your computer](http://localhost:5173/). Run `npm run build` to
 
 For cloud accounts, copy `.env.example` to `.env.local` and provide your InsForge project URL and public anonymous key. Link the intended InsForge project and apply the migration in `migrations/`. Set the same two public variables in Vercel for production builds. Keep the InsForge admin key server-side. The device-only demo remains available without backend configuration.
 
-To try the full flow, open **Learn a lesson**, complete family setup, and choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
+To try the full flow, open the welcome page and select **Start learning**. Sign in as **Parent** to complete family setup for a new account, or choose **Child** to open the learner dashboard. From Lessons, choose **Science → Human digestive system → Small intestine**. After watching or reading the video summary, continue to the diagram and take the focused picture quiz. Choose **Whole chapter** in the lesson picker to study and practise all five concepts.
 
 ## How it works
 

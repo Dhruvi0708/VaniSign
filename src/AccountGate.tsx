@@ -43,14 +43,20 @@ const errorMessage = (error: unknown) =>
     : "Something went wrong. Please try again.";
 
 interface AccountGateProps {
+  chooseDashboard: boolean;
   onReady(session: AccountSession, openDashboard?: boolean): void;
   onDemo(): void;
 }
 
-export function AccountGate({ onReady, onDemo }: AccountGateProps) {
+export function AccountGate({
+  chooseDashboard,
+  onReady,
+  onDemo,
+}: AccountGateProps) {
   const [role, setRole] = useState<FamilyRole>("parent");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [unlinkedUser, setUnlinkedUser] = useState<string>();
+  const [returning, setReturning] = useState<AccountSession>();
   const [verification, setVerification] = useState<{
     email: string;
     view: FamilyRole;
@@ -68,13 +74,17 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
         if (!data?.user || cancelled) return;
         const account = await getAccount();
         if (cancelled) return;
-        if (account)
-          onReady({
+        if (account) {
+          const session = {
             userId: data.user.id,
             account,
             view: restoredDashboard(data.user.id, account),
-          });
-        else setUnlinkedUser(data.user.id);
+          };
+          if (chooseDashboard) {
+            setRole(session.view);
+            setReturning(session);
+          } else onReady(session);
+        } else setUnlinkedUser(data.user.id);
       } catch (reason) {
         if (!cancelled) setError(errorMessage(reason));
       } finally {
@@ -85,9 +95,13 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
     return () => {
       cancelled = true;
     };
-  }, [onReady]);
+  }, [chooseDashboard, onReady]);
 
-  async function finish(userId: string, view: FamilyRole, createFamily: boolean) {
+  async function finish(
+    userId: string,
+    view: FamilyRole,
+    createFamily: boolean,
+  ) {
     const account = await getAccount();
     if (account) {
       if (account.role === "child" && view === "parent") {
@@ -124,7 +138,14 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     try {
-      if (unlinkedUser) {
+      if (returning) {
+        if (role === "child" && !returning.account.profile.learner) {
+          throw new Error(
+            "Continue as Parent to save the family profile first.",
+          );
+        }
+        onReady({ ...returning, view: role }, true);
+      } else if (unlinkedUser) {
         const account = await enroll();
         onReady({ userId: unlinkedUser, account, view: account.role }, true);
       } else if (verification) {
@@ -224,7 +245,9 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
               ? `Enter the verification code sent to ${verification.email}.`
               : unlinkedUser || mode === "signup"
                 ? "Set up one account for your family. You can choose the Parent or Child dashboard when you sign in."
-                : "Use your family email and password, then choose the dashboard you want to open."}
+                : returning
+                  ? "You’re signed in. Choose the dashboard you want to open."
+                  : "Use your family email and password, then choose the dashboard you want to open."}
           </p>
           {!backend && (
             <p role="status">
@@ -236,7 +259,10 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
             {!verification && !unlinkedUser && mode === "login" && (
               <fieldset className="account-roles" disabled={busy}>
                 <legend>Choose your role</legend>
-                {(["parent", "child"] as const).map((option) => (
+                {(returning?.account.role === "child"
+                  ? (["child"] as const)
+                  : (["parent", "child"] as const)
+                ).map((option) => (
                   <label className="role-option" key={option}>
                     <input
                       type="radio"
@@ -272,7 +298,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
                   required
                 />
               </label>
-            ) : !unlinkedUser ? (
+            ) : !unlinkedUser && !returning ? (
               <>
                 <label>
                   Email address
@@ -299,6 +325,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
             ) : null}
             {!verification &&
               !unlinkedUser &&
+              !returning &&
               role === "child" &&
               mode === "login" && (
                 <p className="account-help">
@@ -319,7 +346,9 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
                     ? "Verify email"
                     : mode === "signup"
                       ? "Create account"
-                      : "Sign in"}
+                      : returning
+                        ? `Continue as ${role === "parent" ? "Parent" : "Child"}`
+                        : "Sign in"}
             </button>
           </form>
           {message && <p role="status">{message}</p>}
@@ -352,7 +381,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
               Resend code
             </button>
           )}
-          {!unlinkedUser && !verification && (
+          {!unlinkedUser && !verification && !returning && (
             <button
               className="button outline"
               type="button"
@@ -366,7 +395,7 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
               {mode === "login" ? "Create a family account" : "Back to sign in"}
             </button>
           )}
-          {unlinkedUser && (
+          {(unlinkedUser || returning) && (
             <button
               className="button outline"
               disabled={busy}
@@ -376,20 +405,25 @@ export function AccountGate({ onReady, onDemo }: AccountGateProps) {
                 const result = await backend!.auth.signOut();
                 setBusy(false);
                 if (result.error) setError(result.error.message);
-                else setUnlinkedUser(undefined);
+                else {
+                  setUnlinkedUser(undefined);
+                  setReturning(undefined);
+                }
               }}
             >
               Use a different account
             </button>
           )}
-          <button
-            className="button account-demo"
-            type="button"
-            disabled={busy}
-            onClick={onDemo}
-          >
-            Try the demo on this device
-          </button>
+          {!backend && (
+            <button
+              className="button account-demo"
+              type="button"
+              disabled={busy}
+              onClick={onDemo}
+            >
+              Try the demo on this device
+            </button>
+          )}
         </section>
       </main>
     </>
