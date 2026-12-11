@@ -360,7 +360,13 @@ function WelcomePage() {
         <StorybookBrand href="#top" />
         <p>Learning together in Indian Sign Language</p>
       </footer>
-      <div ref={rippleRef} className="pointer-ripple" aria-hidden="true" />
+      <div ref={rippleRef} className="pointer-ripple" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       {showIntro && <IntroExperience onComplete={finishIntro} />}
     </>
   );

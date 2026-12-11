@@ -309,12 +309,15 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 }
 .welcome-page main{overflow-x:clip}
 
-.pointer-ripple{position:fixed;z-index:3;top:0;left:0;width:218px;height:218px;border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(calc(var(--ripple-x,0px) - 50%),calc(var(--ripple-y,0px) - 50%),0);transition:opacity .5s ease;background:radial-gradient(circle,#b8eee75e 0%,#c3b4fb30 37%,transparent 70%)}
+.pointer-ripple{position:fixed;z-index:3;top:0;left:0;width:218px;height:218px;border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(calc(var(--ripple-x,0px) - 50%),calc(var(--ripple-y,0px) - 50%),0);transition:opacity .5s ease;background:radial-gradient(circle,#6240912c 0%,#8060b31c 37%,transparent 70%)}
 .pointer-ripple.is-moving{opacity:1;transition-duration:.17s}
-.pointer-ripple::before,.pointer-ripple::after{content:"";position:absolute;inset:30px;border:1.5px solid #8970d790;border-radius:50%;box-shadow:inset 0 0 8px #fff8,0 0 12px #b8eee777;opacity:0}
-.pointer-ripple.is-moving::before{animation:pointer-wave 1.35s ease-out infinite}
-.pointer-ripple.is-moving::after{animation:pointer-wave 1.35s .32s ease-out infinite}
-@keyframes pointer-wave{from{transform:scale(.42);opacity:.8}to{transform:scale(1.42);opacity:0}}
+.pointer-ripple>span{position:absolute;inset:30px;border:2px solid #4d287ed1;border-radius:50%;box-shadow:inset 0 0 5px #fff8,0 0 7px #51318142;animation:pointer-wave 1.8s linear infinite paused}
+.pointer-ripple>span:nth-child(2){animation-delay:-.36s}
+.pointer-ripple>span:nth-child(3){animation-delay:-.72s}
+.pointer-ripple>span:nth-child(4){animation-delay:-1.08s}
+.pointer-ripple>span:nth-child(5){animation-delay:-1.44s}
+.pointer-ripple.is-moving>span{animation-play-state:running}
+@keyframes pointer-wave{0%{transform:scale(.2);opacity:0}12%{opacity:.85}55%{opacity:.65}100%{transform:scale(1.42);opacity:0}}
 @media(prefers-reduced-motion:reduce),(any-hover:none){.pointer-ripple{display:none}}
 
 .guide-steps{--flow-gap:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--flow-gap);list-style:none;margin:0 0 25px;padding:0}
