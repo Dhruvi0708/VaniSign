@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { IntroExperience, shouldPlayIntro } from "./IntroExperience";
 import { StorybookBrand, StorybookWorld } from "./StorybookWorld";
-import { FloatingDecorations } from "./FloatingDecorations";
 import lessonVideo from "../assets/digestion-lesson.mp4?url";
 import childrenArt from "../assets/storybook-children.webp";
 import parentsArt from "../assets/storybook-parents.webp";
@@ -361,7 +360,6 @@ function WelcomePage() {
         <StorybookBrand href="#top" />
         <p>Learning together in Indian Sign Language</p>
       </footer>
-      <FloatingDecorations active={!showIntro} />
       <div ref={rippleRef} className="pointer-ripple" aria-hidden="true" />
       {showIntro && <IntroExperience onComplete={finishIntro} />}
     </>
