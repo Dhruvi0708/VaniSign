@@ -87,6 +87,10 @@ Exact matches with a curated video can play inside the Studio. The player loads 
 
 After a missed picture-quiz question on localhost, Qwen drafts a simpler explanation and one retest from the lesson's concept text. Open **AI retest · adult review** to compare the explanation, question and expected answer with the chapter sentence. Approving the draft starts a retest with the same picture choices and progress tracking. The curated retest is available immediately and is used on the hosted site or when resuming a saved retest.
 
+#### AI Parent Companion
+
+The parent dashboard highlights digestive-system concepts that need practice. Ask Qwen about the lesson in English or Hindi, or choose Hindi replies for questions typed in Latin letters. Questions and the selected concept are sent to local Ollama. Lesson notes, ISLRTC vocabulary lookup, and Together Mode are available even when Ollama is offline or on the hosted site.
+
 ## How it works
 
 | File | Purpose |

@@ -3,6 +3,12 @@ export const minChapterLength = 80;
 export const maxChapterLength = 6500;
 export const localDraftRoute = "/api/local-lesson";
 export const localRetestRoute = localDraftRoute + "/retest";
+export const localCompanionRoute = localDraftRoute + "/companion";
+
+export interface CompanionAnswer {
+  answer: string;
+  activity: string;
+}
 
 export interface DigestiveRetest {
   explanation: string;

@@ -1,27 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { LessonDraftEditor } from "./LessonDraftEditor";
 import { localDraftRoute, localModel, maxChapterLength, minChapterLength, type ChapterInput, type LessonDraft, type ModelStatus } from "./lessonDraft";
+import { localSite, requestLocal } from "./localLessonClient";
 
-const localSite = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const maxPdfBytes = 12 * 1024 * 1024;
-
-async function requestLocal<T>(path: string, signal: AbortSignal, chapter?: ChapterInput): Promise<T> {
-  const response = await fetch(localDraftRoute + path, {
-    signal,
-    redirect: "error",
-    ...(chapter === undefined ? {} : {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(chapter),
-    }),
-  });
-  if (!response.headers.get("content-type")?.includes("application/json")) {
-    throw new Error("The local lesson service is unavailable. Start VaniSign with npm run dev or npm run preview.");
-  }
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.message || "The local request failed. Try again.");
-  return result;
-}
 
 export function LessonStudio() {
   const textId = useId();
@@ -60,7 +42,7 @@ export function LessonStudio() {
   function check() {
     setStatus(undefined);
     void run("check", async (signal) => {
-      const model = await requestLocal<ModelStatus>("/status", signal);
+      const model = await requestLocal<ModelStatus>(localDraftRoute + "/status", signal);
       if (!signal.aborted) setStatus(model);
     });
   }
@@ -84,7 +66,7 @@ export function LessonStudio() {
     event.preventDefault();
     if (status?.state !== "ready" || length < minChapterLength || length > maxChapterLength) return;
     void run("generate", async (signal) => {
-      const result = await requestLocal<LessonDraft>("", signal, pdf ?? { kind: "text", text: text.trim() });
+      const result = await requestLocal<LessonDraft>(localDraftRoute, signal, pdf ?? { kind: "text", text: text.trim() });
       if (!signal.aborted) {
         setDraft(result);
         setNote("Lesson draft ready for review.");

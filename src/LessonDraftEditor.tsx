@@ -59,7 +59,7 @@ function QuestionFields({ label, value, onChange }: {
   );
 }
 
-function VocabularySource({ match }: { match: VocabularyMatch }) {
+export function VocabularySource({ match }: { match: VocabularyMatch }) {
   const exact = match.status === "exact";
   const results = exact ? [match] : match.candidates;
   return (
@@ -72,14 +72,16 @@ function VocabularySource({ match }: { match: VocabularyMatch }) {
             <strong>{entry.term}</strong>
             <span className="studio-match-score">{exact ? "Exact · 100%" : `TF-IDF · ${Math.round(score * 100)}%`}</span>
             <p>{entry.meaning}</p>
-            <a href={entry.source.url} target="_blank" rel="noreferrer">
-              {entry.source.kind === "dictionary index"
-                ? `Find “${entry.source.headword}” in the ISLRTC dictionary index`
-                : `Open “${entry.source.headword}” · ISLRTC ${entry.source.kind}`}
-            </a>
             {exact && entry.source.kind === "learning video" && (
               <SignVideo key={entry.source.url} url={entry.source.url} title={entry.source.headword} />
             )}
+            <a href={entry.source.url} target="_blank" rel="noreferrer">
+              {entry.source.kind === "dictionary index"
+                ? `Find “${entry.source.headword}” in the ISLRTC dictionary index`
+                : entry.source.kind === "learning video"
+                  ? `Open “${entry.source.headword}” on ISLRTC’s YouTube channel`
+                  : `Open “${entry.source.headword}” · ISLRTC dictionary entry`}
+            </a>
             {exact && entry.source.kind !== "learning video" && <p>No verified video for inline playback. See the ISLRTC source.</p>}
           </li>
         ))}
@@ -104,7 +106,7 @@ function SignVideo({ url, title }: { url: string; title: string }) {
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />}
-      <p>If playback is unavailable here, use the ISLRTC source link above.</p>
+      <p>If playback is unavailable here, use the ISLRTC source link below.</p>
     </details>
   );
 }

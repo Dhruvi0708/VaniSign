@@ -45,7 +45,7 @@ function byId<K extends string>(
     : HTMLElement;
 }
 
-export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
+export function mountLearning(sync?: FamilySync, role?: FamilyRole, onPractice?: (ids: string[]) => void) {
   const listeners = new AbortController();
 
   function on<K extends keyof HTMLElementEventMap>(
@@ -520,9 +520,11 @@ export function mountLearning(sync?: FamilySync, role?: FamilyRole) {
         return row;
       }),
     );
-    const weak = concepts.find(
+    const practice = concepts.filter(
       ({ id }) => state.concepts[id] === "needs practice",
     );
+    const weak = practice[0];
+    onPractice?.(practice.map(({ id }) => id));
     byId("home-suggestion").textContent = weak
       ? `Practise ${weak.title.toLowerCase()} together. Start with ${weak.words.slice(0, 2).join(" and ").toLowerCase()}.`
       : "Try the picture quiz to see which concepts are ready for more practice.";

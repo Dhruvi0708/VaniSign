@@ -2,9 +2,10 @@ import { Buffer } from "node:buffer";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { draftFromChapter, LessonError, prepareChapter } from "./lessonStudio.mjs";
 import { draftDigestiveRetest } from "./digestiveRetest.mjs";
+import { answerParentQuestion } from "./parentCompanion.mjs";
 import type { Plugin } from "vite";
 import {
-  localDraftRoute, localRetestRoute, localModel, maxChapterLength,
+  localDraftRoute, localRetestRoute, localCompanionRoute, localModel, maxChapterLength,
   type ModelStatus,
 } from "../src/lessonDraft";
 
@@ -57,7 +58,8 @@ export function localLessonPlugin(): Plugin {
 
   async function handle(request: IncomingMessage, response: ServerResponse, next: () => void) {
     const path = request.url?.split("?")[0];
-    if (path !== localDraftRoute && path !== localRetestRoute && path !== `${localDraftRoute}/status`) return next();
+    if (path !== localDraftRoute && path !== localRetestRoute
+      && path !== localCompanionRoute && path !== `${localDraftRoute}/status`) return next();
     const send = (status: number, body: object) => {
       if (response.destroyed) return;
       response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -69,7 +71,7 @@ export function localLessonPlugin(): Plugin {
     if (!loopback.has(request.socket.remoteAddress ?? "") || !localHosts.has(hostname)
       || (origin && origin !== `http://${host}` && origin !== `https://${host}`)
       || request.headers["sec-fetch-site"] === "cross-site") {
-      return send(403, { message: "Lesson drafting is available on the local VaniSign site." });
+      return send(403, { message: "Qwen is available on the local VaniSign site." });
     }
     const controller = new AbortController();
     response.once("close", () => controller.abort());
@@ -80,7 +82,7 @@ export function localLessonPlugin(): Plugin {
       return send(405, { message: "That operation is unavailable." });
     }
     if (generating) {
-      return send(409, { message: "Ollama is already generating a draft. Wait for it to finish, then try again." });
+      return send(409, { message: "Ollama is busy. Wait for it to finish, then try again." });
     }
     generating = true;
     try {
@@ -96,7 +98,9 @@ export function localLessonPlugin(): Plugin {
         });
       const result = chapter
         ? await draftFromChapter(chapter, controller.signal, chat)
-        : await draftDigestiveRetest(input, controller.signal, chat);
+        : path === localRetestRoute
+          ? await draftDigestiveRetest(input, controller.signal, chat)
+          : await answerParentQuestion(input, controller.signal, chat);
       send(200, result);
     } catch (error) {
       request.resume();

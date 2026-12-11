@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { mountLearning } from "./learningController";
 import { LessonStudio } from "./LocalLessonDraft";
+import { ParentCompanion } from "./ParentCompanion";
 import {
   AccountGate,
   rememberDashboard,
@@ -397,7 +398,7 @@ function Together() {
   );
 }
 
-function ProgressDashboard({ isParent }: { isParent: boolean }) {
+function ProgressDashboard({ role, needsPractice }: { role?: FamilyRole; needsPractice: string[] }) {
   return (
     <section
       className="workspace"
@@ -419,7 +420,8 @@ function ProgressDashboard({ isParent }: { isParent: boolean }) {
       <a className="button outline" href="#together">
         Practise together ↗
       </a>
-      {isParent && (
+      {role !== "child" && <ParentCompanion needsPractice={needsPractice} />}
+      {role === "parent" && (
         <div className="lesson-next">
           <div>
             <h3>Parent dashboard</h3>
@@ -557,8 +559,9 @@ interface LearningPageProps {
 
 function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
   const role: FamilyRole | undefined = cloud?.view;
+  const [needsPractice, setNeedsPractice] = useState<string[]>([]);
   useEffect(() => {
-    const cleanup = mountLearning(cloud?.sync, role);
+    const cleanup = mountLearning(cloud?.sync, role, role === "child" ? undefined : setNeedsPractice);
     const online = () => {
       void cloud?.sync.flush();
     };
@@ -630,7 +633,7 @@ function LearningPage({ cloud, syncStatus, onLogout }: LearningPageProps) {
           <PictureQuiz />
           <ParentPractice />
           <Together />
-          <ProgressDashboard isParent={role === "parent"} />
+          <ProgressDashboard role={role} needsPractice={needsPractice} />
           <AboutIsl />
         </div>
         <SignDialog />

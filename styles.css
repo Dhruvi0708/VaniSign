@@ -240,6 +240,9 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 .studio-match-score{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;background:#ece4fa;color:#553275;font-size:12px;font-weight:700}
 .studio-sign-video{margin-block:8px}
 .studio-sign-video iframe{display:block;width:100%;max-width:560px;aspect-ratio:16/9;min-height:200px;margin-block:8px;border:0;border-radius:10px}
+.parent-companion{margin-top:20px}
+.parent-companion h3{margin-top:0}
+.parent-companion details,.parent-companion>.studio-field{margin-block:12px}
 .studio-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:680px){.studio-questions{grid-template-columns:1fr}}
 .local-draft-result pre{white-space:pre-wrap;overflow-wrap:anywhere}
