@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { DigestiveArt } from "./DigestiveArt";
 import { IntroExperience, shouldPlayIntro } from "./IntroExperience";
 import { StorybookBrand, StorybookWorld } from "./StorybookWorld";
+import { FloatingDecorations } from "./FloatingDecorations";
 import lessonVideo from "../assets/digestion-lesson.mp4?url";
 import childrenArt from "../assets/storybook-children.webp";
 import parentsArt from "../assets/storybook-parents.webp";
@@ -138,6 +139,7 @@ function WelcomePage() {
       </header>
       <main id="main">
         <section className="story-hero wrap" aria-labelledby="hero-title">
+          <FloatingDecorations active={!showIntro} />
           <div className="story-hero-copy">
             <p className="story-eyebrow"><span aria-hidden="true">✦</span> A LITTLE WORLD FOR EVERY LEARNER</p>
             <h1 id="hero-title" ref={titleRef} tabIndex={-1}>

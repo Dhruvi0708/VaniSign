@@ -73,12 +73,55 @@
 .story-nav-signin:hover { background: #fffdf8; }
 
 .story-hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0,.91fr) minmax(0,1.12fr);
   align-items: center;
   gap: clamp(4px,2.1vw,35px);
   min-height: calc(100svh - var(--story-header-height));
   padding-block: clamp(30px,5.5vh,80px) clamp(45px,8vh,106px);
+}
+
+.floating-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.floating-decoration {
+  position: absolute;
+  left: var(--anchor-x);
+  top: var(--anchor-y);
+  width: var(--decoration-size);
+  transform: translate3d(calc(-50% + var(--push-x,0px)),calc(-50% + var(--push-y,0px)),0)
+    rotate(calc(var(--decoration-angle) + var(--push-angle,0deg)));
+  transition: transform .48s cubic-bezier(.17,.8,.32,1);
+}
+
+.floating-decoration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 4px #72538024);
+  animation: decoration-drift 5.8s ease-in-out var(--drift-delay) infinite alternate;
+}
+
+@keyframes decoration-drift {
+  from { transform: translateY(3px); }
+  to { transform: translateY(-8px); }
+}
+
+@media (max-width: 820px) {
+  .floating-decoration { width: min(var(--decoration-size), 10vw); }
+  .floating-decoration:nth-child(1),
+  .floating-decoration:nth-child(2),
+  .floating-decoration:nth-child(6) { display: none; }
+  .floating-decoration:nth-child(3) { left: 90%; top: 5%; }
+  .floating-decoration:nth-child(4) { left: 85%; top: 57%; }
+  .floating-decoration:nth-child(5) { left: 10%; top: 64%; }
+  .floating-decoration:nth-child(7) { left: 18%; top: 92%; }
+  .floating-decoration:nth-child(8) { left: 89%; top: 88%; }
 }
 
 .story-hero-copy { min-width: 0; position: relative; z-index: 1; color: var(--story-plum); }
@@ -262,6 +305,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .floating-decoration { transition: none; }
+  .floating-decoration svg { animation: none; }
   .story-flight-orbit,.story-flight-perspective,.story-flight-tilt,.story-flight-glints { transition: none; }
   .story-flight img,.story-flight-letter { animation: none; }
 }
