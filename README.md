@@ -75,6 +75,12 @@ Qwen drafts simplified concepts, vocabulary, Hindi and English parent notes, pai
 
 The browser reads PDFs on the device, and the local Vite server sends only the excerpt to Ollama at `127.0.0.1:11434`. Inference requires no API key or paid API. `npm run preview` also supports the local service after building. The hosted Vercel site shows local setup instructions for drafting.
 
+#### ISL vocabulary retrieval
+
+The Studio matches the draft’s vocabulary against the curated library in [islVocabulary.ts](src/islVocabulary.ts) and recomputes results when educators edit terms. Normalized terms and curated aliases can match exactly. Other terms use cosine similarity over TF-IDF-weighted words and character trigrams. Related entries show a similarity percentage for review and leave the requested sign marked **No verified sign yet**. The JSON export includes these statuses, the curated meanings, and the source links.
+
+The library distinguishes term-specific entries and learning videos from alphabetical dictionary lists. An index link names the headword to find on the page. Matching runs locally, uses a starter set of confirmed headwords, and assigns no model-generated signs. [Official ISLRTC dictionary](https://islrtc.nic.in/isl-dictionary/)
+
 ## How it works
 
 | File | Purpose |

@@ -1,4 +1,5 @@
 import type { DraftQuestion, LessonDraft, SourcePassage } from "./lessonDraft";
+import { islDictionaryHome, retrieveVocabulary, type VocabularyMatch } from "./islVocabulary";
 
 function Field({ label, value, onChange, multiline = false, lang }: {
   label: string; value: string; onChange: (value: string) => void; multiline?: boolean; lang?: string;
@@ -57,9 +58,35 @@ function QuestionFields({ label, value, onChange }: {
   );
 }
 
-function downloadDraft(draft: LessonDraft) {
+function VocabularySource({ match }: { match: VocabularyMatch }) {
+  const exact = match.status === "exact";
+  const results = exact ? [match] : match.candidates;
+  return (
+    <div className="studio-vocabulary">
+      <strong>{exact ? "Exact ISLRTC match" : "No verified sign yet"}</strong>
+      {!exact && results.length > 0 && <p>Similar entries for educator review</p>}
+      {results.length > 0 && <ul>
+        {results.map(({ entry, score }) => (
+          <li key={entry.term}>
+            <strong>{entry.term}</strong>
+            <span className="studio-match-score">{exact ? "Exact · 100%" : `TF-IDF · ${Math.round(score * 100)}%`}</span>
+            <p>{entry.meaning}</p>
+            <a href={entry.source.url} target="_blank" rel="noreferrer">
+              {entry.source.kind === "dictionary index"
+                ? `Find “${entry.source.headword}” in the ISLRTC dictionary index`
+                : `Open “${entry.source.headword}” · ISLRTC ${entry.source.kind}`}
+            </a>
+          </li>
+        ))}
+      </ul>}
+      {!exact && <a href={islDictionaryHome} target="_blank" rel="noreferrer">Search the official ISLRTC dictionary</a>}
+    </div>
+  );
+}
+
+function downloadDraft(json: string) {
   const link = document.createElement("a");
-  const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
   link.href = url;
   link.download = "vanisign-unreviewed-lesson.json";
   link.click();
@@ -68,6 +95,8 @@ function downloadDraft(draft: LessonDraft) {
 
 export function LessonDraftEditor({ draft, onChange }: { draft: LessonDraft; onChange: (draft: LessonDraft) => void }) {
   const patch = (change: Partial<LessonDraft>) => onChange({ ...draft, ...change });
+  const islVocabulary = draft.vocabulary.map(({ term }) => ({ term, ...retrieveVocabulary(term) }));
+  const json = JSON.stringify({ ...draft, islVocabulary }, null, 2);
   return (
     <section className="local-draft-result" aria-label="Unreviewed lesson draft">
       <div className="studio-result-heading">
@@ -75,7 +104,7 @@ export function LessonDraftEditor({ draft, onChange }: { draft: LessonDraft; onC
           <p className="section-label">Unreviewed draft</p>
           <h3>Review and edit</h3>
         </div>
-        <button type="button" className="button outline" onClick={() => downloadDraft(draft)}>Download draft JSON</button>
+        <button type="button" className="button outline" onClick={() => downloadDraft(json)}>Download draft JSON</button>
       </div>
       <p>Source · {draft.sourceName}</p>
       <p>Compare each section with its source passage before sharing. Your edits stay in the draft.</p>
@@ -97,14 +126,16 @@ export function LessonDraftEditor({ draft, onChange }: { draft: LessonDraft; onC
         })}
       </details>
       <details className="studio-section">
-        <summary>Important vocabulary</summary>
+        <summary>Important vocabulary and ISL sources</summary>
+        <p>Exact matches use curated ISLRTC entries. TF-IDF scores measure text similarity. Review related entries before using a sign.</p>
         {draft.vocabulary.map((item, index) => {
           const update = (change: Partial<typeof item>) => patch({ vocabulary: replaceAt(draft.vocabulary, index, { ...item, ...change }) });
           return <fieldset className="studio-card" key={index}>
             <legend>Vocabulary {index + 1}</legend>
             <Field label="Term" value={item.term} onChange={(term) => update({ term })} />
-            <Field label="Meaning" multiline value={item.meaning} onChange={(meaning) => update({ meaning })} />
+            <Field label="Draft meaning" multiline value={item.meaning} onChange={(meaning) => update({ meaning })} />
             <SourceField sources={draft.sources} value={item.source} onChange={(source) => update({ source })} />
+            <VocabularySource match={islVocabulary[index]} />
           </fieldset>;
         })}
       </details>
@@ -152,7 +183,7 @@ export function LessonDraftEditor({ draft, onChange }: { draft: LessonDraft; onC
       </details>
       <details className="studio-section">
         <summary>View draft JSON</summary>
-        <pre>{JSON.stringify(draft, null, 2)}</pre>
+        <pre>{json}</pre>
       </details>
     </section>
   );

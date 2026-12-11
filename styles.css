@@ -229,6 +229,12 @@ body::after{background:repeating-radial-gradient(ellipse at 89% 6%,transparent 0
 .studio-field :is(textarea,select):focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 .studio-reference{display:grid;gap:7px;padding:10px;border-radius:10px;background:#f3eef9}
 .studio-reference blockquote{margin:8px 0 0;padding-left:10px;border-left:2px solid #b99cdb;color:var(--muted)}
+.studio-vocabulary{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f4f8f3}
+.studio-vocabulary ul{margin:8px 0;padding-inline-start:20px}
+.studio-vocabulary p{margin:5px 0}
+.studio-vocabulary li+li{margin-top:9px}
+.studio-vocabulary a{display:inline-block;color:var(--purple);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.studio-match-score{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;background:#ece4fa;color:#553275;font-size:12px;font-weight:700}
 .studio-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:680px){.studio-questions{grid-template-columns:1fr}}
 .local-draft-result pre{white-space:pre-wrap;overflow-wrap:anywhere}
